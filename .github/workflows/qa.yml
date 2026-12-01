@@ -68,5 +68,6 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
         with:
           args: >-
+            -Dsonar.projectKey=vanessa-add
             -Dsonar.projectVersion=${{ steps.package.outputs.version }}
             ${{ steps.pr.outputs.args || format('-Dsonar.branch.name={0}', github.ref_name) }}
