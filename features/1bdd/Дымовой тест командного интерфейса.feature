@@ -18,7 +18,6 @@
     Когда Я добавляю параметр "xunit" для команды "vrunner"
     И Я добавляю параметр "<КаталогПроекта>/tests/smoke/тесты_КомандныйИнтерфейс.epf" для команды "vrunner"
     И Я добавляю параметр "--ibconnection /F<КаталогПроекта>/build/ibservicexdd" для команды "vrunner"
-    И Я добавляю параметр "--workspace ./build" для команды "vrunner"
     И Я добавляю параметр "--settings <КаталогПроекта>/env.json" для команды "vrunner"
     И Я добавляю параметр "--xddExitCodePath ./build/xddExitCodePath.txt" для команды "vrunner"
     И Я добавляю параметр "--pathxunit $addRoot/xddTestRunner.epf" для команды "vrunner"
