@@ -51,7 +51,8 @@ def check():
         assert set(separate) == NEW | {'Информация', 'КонфигурацияПоставщика', 'ПредопределенныеЭлементыПоставщика'}
         assert all(separate[key] == profile[key] for key in separate), directory
         for artifact in row['artifacts']:
-            assert hashlib.sha256((directory / artifact['path']).read_bytes()).hexdigest() == artifact['sha256']
+            path = directory / artifact['path']
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == artifact['sha256'], path
         assert not any(k.startswith(('s1_', 's2_', 's3_')) for k in profile), directory
         for key in NEW:
             assert profile[key]['Используется'] is False, (directory, key)
