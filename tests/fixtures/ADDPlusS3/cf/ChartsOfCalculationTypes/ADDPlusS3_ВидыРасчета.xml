@@ -1,0 +1,108 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.4">
+	<ChartOfCalculationTypes uuid="81ae6b0e-9821-4f00-96fb-54761b8e1567">
+		<InternalInfo>
+			<xr:GeneratedType name="ChartOfCalculationTypesObject.ADDPlusS3_ВидыРасчета" category="Object">
+				<xr:TypeId>a0487aad-a5d4-4146-bb90-53ad254cb5fe</xr:TypeId>
+				<xr:ValueId>ca9aec78-fd6a-47df-b252-4cfb2d2ae95f</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="ChartOfCalculationTypesRef.ADDPlusS3_ВидыРасчета" category="Ref">
+				<xr:TypeId>9dd14ace-6c41-41fc-9871-f07349f704b8</xr:TypeId>
+				<xr:ValueId>624781c4-5ddf-4153-a75d-599582404d16</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="ChartOfCalculationTypesSelection.ADDPlusS3_ВидыРасчета" category="Selection">
+				<xr:TypeId>27892ad2-1e2a-4d03-9da3-d04cff780b44</xr:TypeId>
+				<xr:ValueId>b16b38cd-a8ca-4357-b24e-53c7753c1a81</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="ChartOfCalculationTypesList.ADDPlusS3_ВидыРасчета" category="List">
+				<xr:TypeId>1e475867-a2af-4c43-9bcb-83b79efea9e7</xr:TypeId>
+				<xr:ValueId>c5483ac3-0fd5-429b-bac2-b97481b2df0e</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="ChartOfCalculationTypesManager.ADDPlusS3_ВидыРасчета" category="Manager">
+				<xr:TypeId>7ec84975-aba7-475a-8f2c-945029311ee9</xr:TypeId>
+				<xr:ValueId>25d33c98-24bc-4176-9c09-c9b7f15d6329</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="DisplacingCalculationTypes.ADDPlusS3_ВидыРасчета" category="DisplacingCalculationTypes">
+				<xr:TypeId>a60d34e6-068d-4946-9978-73453a08286a</xr:TypeId>
+				<xr:ValueId>16e4489e-aad7-415e-a369-c74c3b7f9a83</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="DisplacingCalculationTypesRow.ADDPlusS3_ВидыРасчета" category="DisplacingCalculationTypesRow">
+				<xr:TypeId>d4095525-f294-468d-b474-cab0618145a5</xr:TypeId>
+				<xr:ValueId>d39bdbba-119c-4b7e-a37a-36ae924d88e2</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="BaseCalculationTypes.ADDPlusS3_ВидыРасчета" category="BaseCalculationTypes">
+				<xr:TypeId>bce74721-5be2-4d1a-bd21-90b6a4a52df6</xr:TypeId>
+				<xr:ValueId>e650d93b-87f8-4228-9cef-1c337f6c6ee4</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="BaseCalculationTypesRow.ADDPlusS3_ВидыРасчета" category="BaseCalculationTypesRow">
+				<xr:TypeId>b65a56ae-0b6b-451b-bb17-1cd3b7dcad6d</xr:TypeId>
+				<xr:ValueId>15c4271a-21ee-4327-aa0e-ab9df1a0210d</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="LeadingCalculationTypes.ADDPlusS3_ВидыРасчета" category="LeadingCalculationTypes">
+				<xr:TypeId>842aef53-a988-4b4d-8059-321bac92c508</xr:TypeId>
+				<xr:ValueId>53c21114-5152-468d-9846-762f6350d682</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="LeadingCalculationTypesRow.ADDPlusS3_ВидыРасчета" category="LeadingCalculationTypesRow">
+				<xr:TypeId>8e513a1c-9cc7-4f0f-bafa-6c1609b42bf2</xr:TypeId>
+				<xr:ValueId>658a16c2-b265-4c9f-8392-230ff303d862</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>ADDPlusS3_ВидыРасчета</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>План видов расчета1</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<UseStandardCommands>false</UseStandardCommands>
+			<CodeLength>9</CodeLength>
+			<DescriptionLength>40</DescriptionLength>
+			<CodeType>String</CodeType>
+			<CodeAllowedLength>Variable</CodeAllowedLength>
+			<DefaultPresentation>AsDescription</DefaultPresentation>
+			<EditType>InDialog</EditType>
+			<QuickChoice>false</QuickChoice>
+			<ChoiceMode>BothWays</ChoiceMode>
+			<InputByString>
+				<xr:Field>ChartOfCalculationTypes.ADDPlusS3_ВидыРасчета.StandardAttribute.Description</xr:Field>
+				<xr:Field>ChartOfCalculationTypes.ADDPlusS3_ВидыРасчета.StandardAttribute.Code</xr:Field>
+			</InputByString>
+			<SearchStringModeOnInputByString>Begin</SearchStringModeOnInputByString>
+			<FullTextSearchOnInputByString>DontUse</FullTextSearchOnInputByString>
+			<ChoiceDataGetModeOnInputByString>Directly</ChoiceDataGetModeOnInputByString>
+			<CreateOnInput>DontUse</CreateOnInput>
+			<ChoiceHistoryOnInput>Auto</ChoiceHistoryOnInput>
+			<DefaultObjectForm/>
+			<DefaultListForm/>
+			<DefaultChoiceForm/>
+			<AuxiliaryObjectForm/>
+			<AuxiliaryListForm/>
+			<AuxiliaryChoiceForm/>
+			<BasedOn/>
+			<DependenceOnCalculationTypes>OnRegistrationPeriod</DependenceOnCalculationTypes>
+			<BaseCalculationTypes>
+				<xr:Item xsi:type="xr:MDObjectRef">ChartOfCalculationTypes.ADDPlusS3_ВидыРасчета</xr:Item>
+			</BaseCalculationTypes>
+			<ActionPeriodUse>false</ActionPeriodUse>
+			<Characteristics/>
+			<PredefinedDataUpdate>Auto</PredefinedDataUpdate>
+			<IncludeHelpInContents>false</IncludeHelpInContents>
+			<DataLockFields/>
+			<DataLockControlMode>Managed</DataLockControlMode>
+			<FullTextSearch>Use</FullTextSearch>
+			<ObjectPresentation>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>План видов расчета1</v8:content>
+				</v8:item>
+			</ObjectPresentation>
+			<ExtendedObjectPresentation/>
+			<ListPresentation/>
+			<ExtendedListPresentation/>
+			<Explanation/>
+		</Properties>
+		<ChildObjects/>
+	</ChartOfCalculationTypes>
+</MetaDataObject>

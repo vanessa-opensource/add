@@ -1,0 +1,548 @@
+[
+  {
+    "donor": "s1_00",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_00_Проверка_настроек_тестов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаНастроекADDPlus",
+    "source_path": "tests/smoke-add-plus/Тесты_ПроверкаНастроекADDPlus/Тесты_ПроверкаНастроекADDPlus",
+    "metadata_xml": "tests/smoke-add-plus/Тесты_ПроверкаНастроекADDPlus/Тесты_ПроверкаНастроекADDPlus.xml",
+    "delivery": "new sibling opt-in",
+    "decisions": [
+      "Перенос: имя и редакция выбранного профиля и обоих обязательных Vendor-снимков; корни, категории, массивы строк и непустые имена проверяются как данные профиля.",
+      "Native-реализация: чтение Информация и разрешённых global Vendor-структур штатным плагином при каждой Инициализация; прямое чтение клиентских файлов не переносится.",
+      "Исправление: opt-in default false; неверные обязательные данные дают error; пустые пользовательские данные не объявляются дефектом префикса; s2_07 не объявляется покрытым.",
+      "Исправление повторного review P2: категория должна входить в точный перечень42 коллекций штатного helper (либо4 predefined). Доступное скалярное свойство Версия с массивом не принимается за коллекцию; отдельная public runner-регрессия ожидает ошибку с контекстом категории. Формат snapshots не изменён; обязательные потребители не зависят от включения selfdiag."
+    ],
+    "dependencies": [],
+    "connection": "explicit tests/smoke-add-plus",
+    "build_command": "oscript tasks/cepf.os tests/smoke-add-plus --buildFolderPath build",
+    "output_epf": "build/tests/smoke-add-plus/Тесты_ПроверкаНастроекADDPlus.epf",
+    "metadata_blob": "93ef02c3c1835bd224e1aca5ce82d61d57b6ac80"
+  },
+  {
+    "donor": "s1_01",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_01_Проверка_открытия_форм",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ОткрытиеФормКонфигурации",
+    "source_path": "tests/smoke/тесты_ОткрытиеФормКонфигурации/Тесты_ОткрытиеФормКонфигурации",
+    "metadata_xml": "tests/smoke/тесты_ОткрытиеФормКонфигурации/Тесты_ОткрытиеФормКонфигурации.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: явный skip при отключении, в управляемом и обычном приложениях.",
+      "Native-эквивалент: ОтобратьМетаданные, ВключитьПоИмени, ОтобралиПоПрефиксу, ОтобралиПоПодсистеме и настройки избранных уже существуют; донорские перестановки процедур не меняют поведение.",
+      "Исключённая регрессия F11: сохранены реально вызываемые ветви форм регистров сведений/накопления и варианты новых/существующих записей. Form.bin не заменяется.",
+      "Исключены донорские неверные имена событий ЖР и сокращение аргументов ИдентифицироватьОкноПредупреждение: текущие native имена согласованы, актуальный API учитывает ОткрытыеОкнаДо. Обычные формы, preprocessor guards и hooks сохранены.",
+      "Адресное исправление обязательного F11: actual ОтборПоОбъектам передаётся обоими managed callers через serveradders регистров сведений/накопления в шестипараметрический ОтобратьМетаданные. Устранены обе inherited ошибки обязательного КонтекстЯдра; native подсистемный/префиксный фильтр не заменяется пустым значением. Новый public managed F11 gate принадлежит06, исходные29cases/CF/Form.bin не меняются.",
+      "Строгая native загрузка обнаружила унаследованный неопределённый СтрШаблон_ в ObjectModule. Единственный вызов заменён на платформенную СтрШаблон по соседнему native pattern; исключение и аргументы сохранены. Directory loader не должен скрывать отсутствие обработки из итогового дерева."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ОткрытиеФормКонфигурации.epf",
+    "metadata_blob": "882aee98e33c6cdd76fb6ce53b2ca20fa1ac1231"
+  },
+  {
+    "donor": "s1_02",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_02_Проверка_компоновки_макетов_СКД",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "тесты_ПроверкаМакетовСКД",
+    "source_path": "tests/smoke/тесты_ПроверкаМакетовСКД/тесты_ПроверкаМакетовСКД",
+    "metadata_xml": "tests/smoke/тесты_ПроверкаМакетовСКД/тесты_ПроверкаМакетовСКД.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: явные причины отключения и отсутствия тестовых макетов в обоих контекстах.",
+      "Исправление F04: обе реальные процедуры пропуска вызывают КонтекстЯдра.ПропуститьТест; ссылки из дерева ведут на существующий ТестДолжен_ПропуститьМакетСКД.",
+      "Native-эквивалент: чтение и merge defaults через плагин при генерации и новом объекте; исключения общих/вложенных макетов и отбор по префиксу сохраняются.",
+      "Исключены третий аргумент и неверное донорское имя ЖР s1_01; обычная Form.bin и ключ метаданных сохранены."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/тесты_ПроверкаМакетовСКД.epf",
+    "metadata_blob": "06ded25d52ead8a358f4a95e301d173f0e2fcbae"
+  },
+  {
+    "donor": "s1_03",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_03_Проверка_формирования_печатных_форм",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "тесты_ФормированиеПечатныхФорм",
+    "source_path": "tests/smoke/тесты_ФормированиеПечатныхФорм/тесты_ФормированиеПечатныхФорм",
+    "metadata_xml": "tests/smoke/тесты_ФормированиеПечатныхФорм/тесты_ФормированиеПечатныхФорм.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: явные skip для отключения, отсутствия применимых команд/документов и необязательной БСП. Подсчёт узлов учитывает фактическое добавление команд, а не только наличие документов.",
+      "Перенос F13: все донорские УХ-условия включаются УсловияПечатиУХ=false; необходимые реквизиты, перечисления, значения и модуль проверяются до динамического обращения. При opt-in пустая выборка не расширяется отменой условий.",
+      "Native-эквивалент F02: ПропускатьПустыеФормы читается новым execution-объектом через плагин; третий аргумент не нужен. Default false сохраняется.",
+      "Исключённая регрессия F05: native handler исключения остаётся настоящим skip. Ошибки применимого API формирования команд не скрываются широким catch.",
+      "Исправление независимого review P2: условия видимости учитывают пользовательские и стандартные реквизиты, в том числе Проведен. Public native test с непроведённым документом проверяет skip до API печати.",
+      "Исправление независимого review P2: исключение объекта применяется до КомандыПечатиОбъекта; видимое исключение даёт один skip объекта, скрытое не вызывает API. Отдельная boundary fixture подтверждает продолжение печати второго документа и сохранение ошибки не исключённого первого.",
+      "Совместимость с подтверждённым API коллекции на1С8.3.23: оба новых обращения к стандартным реквизитам используют приватный перебор по Имя вместо отсутствующего Найти. Пользовательские Реквизиты.Найти, skip пустых применимых данных и наблюдаемость ошибок API сохранены; ожидание26+3 не изменено."
+    ],
+    "dependencies": [
+      "необязательная БСП печать; opt-in условия УХ"
+    ],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/тесты_ФормированиеПечатныхФорм.epf",
+    "metadata_blob": "85585e5c1137543825c92eb3d207dd8e813ccc38"
+  },
+  {
+    "donor": "s1_04",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_04_Проверка_ввода_на_основании",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "smokeInputBasedOn",
+    "source_path": "tests/smoke/Smoke_InputBasedOn/Smoke_InputBasedOn",
+    "metadata_xml": "tests/smoke/Smoke_InputBasedOn/Smoke_InputBasedOn.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: явные причины отключения/пустого набора после исключений; имя настройки пары основание/приёмник включено в представление теста.",
+      "Native-эквивалент: штатные списки исключений проведённых/непроведённых оснований, интерфейс BDD и native загрузка настроек при инициализации сохраняются.",
+      "Исключена смена ключа на имя донорской обработки: smokeInputBasedOn и существующие defaults сохраняются."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Smoke_InputBasedOn.epf",
+    "metadata_blob": "71dabfd923b562cdc215b75454903a19e9ff9f9b"
+  },
+  {
+    "donor": "s1_05",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_05_Проверка_проводок_документа",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "ПроведениеДокументов",
+    "source_path": "tests/smoke/тесты_ПроведениеДокументов/тесты_ПроведениеДокументов",
+    "metadata_xml": "tests/smoke/тесты_ПроведениеДокументов/тесты_ПроведениеДокументов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: период последних шести месяцев как ТолькоЗаПоследниеПолгода=false, без изменения прежнего неограниченного default; явные причины отключения/пустых данных.",
+      "Native-эквивалент F02: ТолькоПроводим, СравнениеДвиженийБезНомераСтроки и ИсключенияИзПроверкиДвижений загружаются плагином у каждого нового объекта; третий аргумент исключён.",
+      "Исключённая регрессия F05: видимое исключение остаётся skip; native отбор, избранные документы, hooks транзакции/отката и сравнение движений сохранены. Дополнительно применён тот же service guard, что у native записи справочников."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/тесты_ПроведениеДокументов.epf",
+    "metadata_blob": "fba934d5c7c1b85d762c9f7ff295d4301e294159"
+  },
+  {
+    "donor": "s1_06",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_06_Проверка_записи_элементов_справочников",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "тесты_ЗаписьЭлементовСправочников",
+    "source_path": "tests/smoke/тесты_ЗаписьЭлементовСправочников/тесты_ЗаписьЭлементовСправочников",
+    "metadata_xml": "tests/smoke/тесты_ЗаписьЭлементовСправочников/тесты_ЗаписьЭлементовСправочников.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: явные причины отключения/пустых данных и ПропускатьУстаревшиеОбъекты=false; видимые исключения дают skip.",
+      "Native-эквивалент: непомеченные и непредопределённые элементы уже отбираются по стандартному признаку Предопределенный; замена на ИмяПредопределенныхДанных не добавляет покрытие и не требуется.",
+      "Исключённая регрессия F12: service guard, префикс, поддержка неиерархических справочников, hooks и legacy key ЗаписьЭлементовСправочников сохраняются. Донорские hardcoded исключения не становятся defaults; пользователь может задать их существующим массивом."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/тесты_ЗаписьЭлементовСправочников.epf",
+    "metadata_blob": "c5cbff88900f7258fdbd1a4bb3294a48411fca68"
+  },
+  {
+    "donor": "s1_07",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_07_Проверка_записи_групп_справочников",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "тесты_ЗаписьГруппСправочников",
+    "source_path": "tests/smoke/тесты_ЗаписьГруппСправочников/тесты_ЗаписьГруппСправочников",
+    "metadata_xml": "tests/smoke/тесты_ЗаписьГруппСправочников/тесты_ЗаписьГруппСправочников.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Перенос: явные причины отключения/пустых данных; ПропускатьУстаревшиеОбъекты=false; донорский фильтр помеченных/предопределённых групп включается ТолькоНепомеченныеНепредопределенные=false.",
+      "Исключённые регрессии F05/F12: handler исключения вызывает настоящий skip; service guard, префикс, legacy key ЗаписьГруппСправочников и hooks сохраняются.",
+      "Native-эквивалент F02: partial profile сливается с defaults у нового execution-объекта через плагин."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/тесты_ЗаписьГруппСправочников.epf",
+    "metadata_blob": "7cb9e51e4c3a2149c980431071fa90ca6d111748"
+  },
+  {
+    "donor": "s1_08",
+    "donor_source": "src/smoke_tests/smoke/s1_Release/s1_08_Проверка_сортировки_объектов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаСортировкиОбъектов",
+    "source_path": "tests/smoke-add-plus/Тесты_ПроверкаСортировкиОбъектов/Тесты_ПроверкаСортировкиОбъектов",
+    "metadata_xml": "tests/smoke-add-plus/Тесты_ПроверкаСортировкиОбъектов/Тесты_ПроверкаСортировкиОбъектов.xml",
+    "delivery": "new sibling opt-in",
+    "decisions": [
+      "Перенос: все 29 донорских категорий метаданных, выбранное направление Возр/Убыв, исключения полных имён и исключение объектов расширений.",
+      "Исправление F02: параметры узла содержат только категорию; направление/исключения читаются новым execution-объектом из native плагина, а не остаются defaults.",
+      "Исправление результатов: explicit opt-in false; неверные направление/формат исключений дают error; пустая категория и один оставшийся объект дают skip; регистр полных имён исключений нормализован симметрично."
+    ],
+    "dependencies": [],
+    "connection": "explicit tests/smoke-add-plus",
+    "build_command": "oscript tasks/cepf.os tests/smoke-add-plus --buildFolderPath build",
+    "output_epf": "build/tests/smoke-add-plus/Тесты_ПроверкаСортировкиОбъектов.epf",
+    "metadata_blob": "0b22156f36a7d073acfa4ae53adf95efa8afb50a"
+  },
+  {
+    "donor": "s2_01",
+    "donor_source": "src/smoke_tests/smoke/s2_Roles/s2_01_Проверка_стандартных_ролей",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаСтандартныхРолей",
+    "source_path": "tests/smoke/Тесты_ПроверкаСтандартныхРолей/Тесты_ПроверкаСтандартныхРолей",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаСтандартныхРолей/Тесты_ПроверкаСтандартныхРолей.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Развит существующий аналог: честные disabled/empty/excluded skip, валидация JSON Роль→массив строк. Вызов `ИменаРолей(СтандартныеРоли, ОтборПоПрефиксу, ПрефиксОбъектов)` уже корректен в upstream и сохранён, а донорский пропуск обязательного аргумента исключён. Regression проверяет выбранное дерево ADD/Внешняя/нетролей.",
+      "Профили05: donor ПрефиксОбъектов преобразован в читаемый native Префикс с сохранением значения; ОтборПоПрефиксу сохранён."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаСтандартныхРолей.epf",
+    "metadata_blob": "497ebbb360d0c87c106a6e9febb58f7c060b31bb"
+  },
+  {
+    "donor": "s2_02",
+    "donor_source": "src/smoke_tests/smoke/s2_Roles/s2_02_Проверка_прав_на_чтение_объектов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПравНаЧтениеОбъектов",
+    "source_path": "tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектов/Тесты_ПроверкаПравНаЧтениеОбъектов",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектов/Тесты_ПроверкаПравНаЧтениеОбъектов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Сохранены Чтение, native Просмотр форм/команд и Использование отчётов/обработок. Донорская замена Чтения исключена. Новый отдельный opt-in `ПроверятьПросмотр=false` добавляет проверку только применимых категорий, константы исключены из неё. Исключение до прав всегда Pending, профиль валидируется."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектов.epf",
+    "metadata_blob": "2d703983fbeca27a4b1fb1b67db6f0fcf0d70696"
+  },
+  {
+    "donor": "s2_03",
+    "donor_source": "src/smoke_tests/smoke/s2_Roles/s2_03_Проверка_прав_на_чтение_объектов_rls",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПравНаЧтениеОбъектовRLS",
+    "source_path": "tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Тесты_ПроверкаПравНаЧтениеОбъектовRLS",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Тесты_ПроверкаПравНаЧтениеОбъектовRLS.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Native ОбъектыМетаданных/wildcard/полевой RLS сохранены; донорское сужение только до организаций и неограждённые запросы БСП не перенесены. Перенесены skip и диагностика профиля/исключений, пустой набор ролей Pending. Исправлено native имя коллекции Задачи в существующем соответствии.",
+      "Ограничение профилей05: donor Префикс/автоотбор по организациям не переносится. Явный native ОбъектыМетаданных={} оставляет текущий Используется и даёт skip, пока команда не задаст свой RLS scope; это не проверка RLS конкретного релиза."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектовRLS.epf",
+    "metadata_blob": "5fc038205b2d7fc18bc0f67acb506a01fc0d85a3"
+  },
+  {
+    "donor": "s2_04",
+    "donor_source": "src/smoke_tests/smoke/s2_Roles/s2_04_Проверка_права_интерактивного_удаления",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПраваИнтерактивногоУдаления",
+    "source_path": "tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаления/Тесты_ПроверкаПраваИнтерактивногоУдаления",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаления/Тесты_ПроверкаПраваИнтерактивногоУдаления.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Существующие права и default ПроверятьОсновныеРоли=true сохранены; donor disabled skip перенесён. Дополнены empty skip, явный default ОтборПоПрефиксу=false и независимое чтение профиля при Инициализация.",
+      "Профили05: donor ПрефиксОбъектов преобразован в читаемый native Префикс с сохранением значения; ОтборПоПрефиксу сохранён."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаления.epf",
+    "metadata_blob": "f8c2b002d64f0fdd01cd246dbb6e8e3f69172ab8"
+  },
+  {
+    "donor": "s2_05",
+    "donor_source": "src/smoke_tests/smoke/s2_Roles/s2_05_Проверка_права_интерактивного_удаления_помеченных",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных",
+    "source_path": "tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Существующая реализация права и default ПроверятьОсновныеРоли=true сохранены; добавлены donor disabled skip и empty skip, профиль заново читается при Инициализация. Самостоятельная проверка прав предопределённых данных не изменена."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных.epf",
+    "metadata_blob": "c6f4eabae0029f6ad1d6fd062434255dc4731b77"
+  },
+  {
+    "donor": "s2_06",
+    "donor_source": "src/smoke_tests/smoke/s2_Roles/s2_06_Проверка_прав_на_принадлежность_профилю",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПринадлежностиРолиПрофилю",
+    "source_path": "tests/smoke-add-plus/Тесты_ПроверкаПринадлежностиРолиПрофилю/Тесты_ПроверкаПринадлежностиРолиПрофилю",
+    "metadata_xml": "tests/smoke-add-plus/Тесты_ПроверкаПринадлежностиРолиПрофилю/Тесты_ПроверкаПринадлежностиРолиПрофилю.xml",
+    "delivery": "new sibling opt-in",
+    "decisions": [
+      "Одна новая обработка в sibling `tests/smoke-add-plus`, native XML layout. Используется=false по умолчанию. Metadata guards до запросов; без БСП/нужных полей/активных профилей Pending, отсутствующая в активных профилях роль Failed. Новый профиль неверного формата Error, произвольные ошибки запросов не перехватываются."
+    ],
+    "dependencies": [
+      "необязательные ПрофилиГруппДоступа.Роли"
+    ],
+    "connection": "explicit tests/smoke-add-plus",
+    "build_command": "oscript tasks/cepf.os tests/smoke-add-plus --buildFolderPath build",
+    "output_epf": "build/tests/smoke-add-plus/Тесты_ПроверкаПринадлежностиРолиПрофилю.epf",
+    "metadata_blob": "c711030df3236f97910417375f1792d87456d4be"
+  },
+  {
+    "donor": "s3_01",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_01_Проверка_объектов_метаданных_конфигурации_поставщика",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика",
+    "source_path": "tests/smoke/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Фильтрация исходного Vendor-массива (не нового пустого); исключения полного имени/вида нормализуются симметрично; пустой/весь исключённый набор skip. Исправлен ОбщийРеквизит; вложенный resolver для ШаблоныURL, ПризнакиУчета(Субконто), Перерасчеты + native dictionary. Гарантия только имена и иерархия, не произвольные свойства/код.",
+      "Текущий контракт04: строго один raw корень с обязательной совпадающей identity, поддерживаемые категории/массивы имён проверяются потребителем независимо от самодиагностики. Иерархия исправлена в принятом c04: Методы/ШаблоныURL, оба признака учёта, перерасчёты/их измерения;6новых positive/negative public runtime cases greenpassed/red error."
+    ],
+    "dependencies": [
+      "resolved КонфигурацияПоставщика"
+    ],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика.epf",
+    "metadata_blob": "0165557a8df32aee36c02a76043049b25bad3865"
+  },
+  {
+    "donor": "s3_02",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_02_Проверка_префикса_в_предопределенных_элементах",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПрефиксаПредопределенныхЭлементов",
+    "source_path": "tests/smoke-add-plus/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов",
+    "metadata_xml": "tests/smoke-add-plus/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов.xml",
+    "delivery": "new sibling opt-in",
+    "decisions": [
+      "Независимая проверка новых предопределённых имён/кодов по снимку; native проверка прав на предопределённые данные не менялась. Нет compile-time зависимости ОбщегоНазначения: platform metadata/query schema.",
+      "Текущий контракт04: строго один raw корень с обязательной совпадающей identity, поддерживаемые категории/массивы имён проверяются потребителем независимо от самодиагностики. Иерархия исправлена в принятом c04: Методы/ШаблоныURL, оба признака учёта, перерасчёты/их измерения;6новых positive/negative public runtime cases greenpassed/red error.",
+      "Профили05: проигнорированная новой native реализацией donor ВыводитьИсключения удалена; новая настройка/API не вводится."
+    ],
+    "dependencies": [
+      "resolved ПредопределенныеЭлементыПоставщика"
+    ],
+    "connection": "explicit tests/smoke-add-plus",
+    "build_command": "oscript tasks/cepf.os tests/smoke-add-plus --buildFolderPath build",
+    "output_epf": "build/tests/smoke-add-plus/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов.epf",
+    "metadata_blob": "1825a4fb2e7a237c1a9be702ab80a73c260ef357"
+  },
+  {
+    "donor": "s3_03",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_03_Проверка_префикса_в_новых_объектах_и_реквизитах",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах",
+    "source_path": "tests/smoke/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Настраиваемые ПрефиксыРасширений, partial Vendor collections и resolved global transport. Native обход новых объектов/вложенных реквизитов сохранён. Донорские безусловные исключения ИТК/кшд/Удалить отвергнуты как потеря покрытия.",
+      "Текущий контракт04: строго один raw корень с обязательной совпадающей identity, поддерживаемые категории/массивы имён проверяются потребителем независимо от самодиагностики. Иерархия исправлена в принятом c04: Методы/ШаблоныURL, оба признака учёта, перерасчёты/их измерения;6новых positive/negative public runtime cases greenpassed/red error."
+    ],
+    "dependencies": [
+      "resolved КонфигурацияПоставщика"
+    ],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах.epf",
+    "metadata_blob": "c4925766668329fdff9282890259ac468961b1ea"
+  },
+  {
+    "donor": "s3_04",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_04_Проверка_префикса_свойств_новых_объектов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов",
+    "source_path": "tests/smoke/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Добавлены object/tablepart hierarchy wildcard exceptions; существующий kind.* сохранён (донор заменял его). Симметричная нормализация префикса native эквивалентна; skip/свежие настройки исправлены."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов.epf",
+    "metadata_blob": "d781297ab49e19d958d67c730cdb859d3f1db4ef"
+  },
+  {
+    "donor": "s3_05",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_05_Проверка_синонима_объектов_и_свойств_с_префиксом",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом",
+    "source_path": "tests/smoke/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "ИскатьПрефиксВСерединеСинонима opt-in; без него прежняя проверка начала строки. Отбор prefixed metadata не расширен по синониму. Native проверка ролей сохранена, донорское удаление ролей отвергнуто."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом.epf",
+    "metadata_blob": "3892445f84ead60d2b867bed481f72e1b7ead154"
+  },
+  {
+    "donor": "s3_06",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_06_Проверка_пользовательских_представлений_объектов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПользовательскихПредставленийОбъектов",
+    "source_path": "tests/smoke/Тесты_ПроверкаПользовательскихПредставленийОбъектов/Тесты_ПроверкаПользовательскихПредставленийОбъектов",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПользовательскихПредставленийОбъектов/Тесты_ПроверкаПользовательскихПредставленийОбъектов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "ТребоватьВсеПредставления opt-in: объект+список; регистры накопления/подчинённые регистры сведений — представление списка. Без флага native OR и прежний отбор регистров сохранены. Донорский blanket skip имён УДАЛИТЬ не внесён."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПользовательскихПредставленийОбъектов.epf",
+    "metadata_blob": "14be2a69be3da4af23c0b885d504eb367fe957c7"
+  },
+  {
+    "donor": "s3_07",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_07_Проверка_включения_объектов_с_префиксом_в_подсистему",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему",
+    "source_path": "tests/smoke/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "СлужебныеПодсистемы — дополнительный явный список, native одиночная Подсистема остаётся поддержанной. Неизвестный выбранный subsystem даёт error.",
+      "Текущий контракт04: пустой default СлужебныеПодсистемы и прежняя Подсистема поддержаны; profile05 хранит donor ИмяПодсистемы в native Подсистема, новый список пуст."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему.epf",
+    "metadata_blob": "3f958c38f9bac762dc764ef824f9dd909e9170ae"
+  },
+  {
+    "donor": "s3_08",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_08_Проверка_включения_объектов_в_командный_интерфейс",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс",
+    "source_path": "tests/smoke/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "ТолькоКомандныйИнтерфейс opt-in; без него прежний допуск служебных подсистем. Native виды объектов сохранены; отвергнуты donor blanket pass ПрисоединенныеФайлы и удаление многочисленных видов."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс.epf",
+    "metadata_blob": "4eb8f414fba588a381d7afed579f67df25071c5d"
+  },
+  {
+    "donor": "s3_09",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_09_Проверка_форм_новых_объектов_по_шаблону",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаФормНовыхОбъектовПоШаблону",
+    "source_path": "tests/smoke-add-plus/Тесты_ПроверкаФормНовыхОбъектовПоШаблону/Тесты_ПроверкаФормНовыхОбъектовПоШаблону",
+    "metadata_xml": "tests/smoke-add-plus/Тесты_ПроверкаФормНовыхОбъектовПоШаблону/Тесты_ПроверкаФормНовыхОбъектовПоШаблону.xml",
+    "delivery": "new sibling opt-in",
+    "decisions": [
+      "Явные ШаблоныФорм, назначения и артефакты валидируются; сравниваются элементы, ВерсияШаблона, применимые Ссылка.Видимость и Комментарий.КнопкаВыбора по шаблону. Подключаемые команды БСП — отдельный opt-in с динамическим вызовом. Не используется implicit <Префикс>Шаблон и compile-time БСП.",
+      "Профили05: проигнорированная новой native реализацией donor ВыводитьИсключения удалена; новая настройка/API не вводится.",
+      "Финальное review: отсутствующий конкретный API БСП распознаётся по русскому и английскому native-сообщению; любые другие ошибки тела пробрасываются. Дополнительный публичный API и fallback не вводятся."
+    ],
+    "dependencies": [
+      "явные ШаблоныФорм; opt-in API подключаемых команд БСП"
+    ],
+    "connection": "explicit tests/smoke-add-plus",
+    "build_command": "oscript tasks/cepf.os tests/smoke-add-plus --buildFolderPath build",
+    "output_epf": "build/tests/smoke-add-plus/Тесты_ПроверкаФормНовыхОбъектовПоШаблону.epf",
+    "metadata_blob": "006bb7042941cc006dd3af27fe51aae029be2ad8"
+  },
+  {
+    "donor": "s3_10",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_10_Проверка_реквизитов_документов_комментарий_ответственный",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный",
+    "source_path": "tests/smoke/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Наличие реквизитов отдельно от типа сохранено. ПроверятьСтандартныеТипы opt-in: unlimited Строка/СправочникСсылка.Пользователи; отсутствие Пользователи при отсутствии других дефектов даёт skip с причиной. Явный неизвестный определяемый тип — error. Native чтение типов сохранено; пустые имена default не включают новую норму."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный.epf",
+    "metadata_blob": "1480f7b170fec8164214ec683ed6b214bdc48308"
+  },
+  {
+    "donor": "s3_11",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_11_Проверка_привилегированного_режима_объектов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаПривилегированногоРежимаОбъектов",
+    "source_path": "tests/smoke/Тесты_ПроверкаПривилегированногоРежимаОбъектов/Тесты_ПроверкаПривилегированногоРежимаОбъектов",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаПривилегированногоРежимаОбъектов/Тесты_ПроверкаПривилегированногоРежимаОбъектов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Native проверки privileged-свойств уже эквивалентны donor; сохранены сравнения для метаданных и отбор/исключения. Перенесены honest skip и исправлена fresh-object Settings init."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаПривилегированногоРежимаОбъектов.epf",
+    "metadata_blob": "cec0a095dd9cdeb77ff2949733502ea768c44cfd"
+  },
+  {
+    "donor": "s3_12",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_12_Проверка_регламентных_заданий",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаРегламентныхЗаданий",
+    "source_path": "tests/smoke/Тесты_ПроверкаРегламентныхЗаданий/Тесты_ПроверкаРегламентныхЗаданий",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаРегламентныхЗаданий/Тесты_ПроверкаРегламентныхЗаданий.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Native Использование=Ложь — доказанный эквивалент donor body; отбор префикса сохранён. Перенесены empty/disabled skip, исключения не passed, fresh-object init."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаРегламентныхЗаданий.epf",
+    "metadata_blob": "dd6dcc650352f9667c978f86f429a96d181dc13c"
+  },
+  {
+    "donor": "s3_13",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_13_Проверка_основных_форм_отчетов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаОсновныхФормОтчетов",
+    "source_path": "tests/smoke/Тесты_ПроверкаОсновныхФормОтчетов/Тесты_ПроверкаОсновныхФормОтчетов",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаОсновныхФормОтчетов/Тесты_ПроверкаОсновныхФормОтчетов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Сохранена native обязательность всех трёх форм даже при пустых именах ожидания (донор ослаблял). Проверяется существование явно названной общей формы и фактическая основная форма с приоритетом формы отчёта над global fallback. Исправлены сравнения настроек/варианта с соответствующими global properties и ошибка передачи структуры вместо текста для внешнего отчёта."
+    ],
+    "dependencies": [],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаОсновныхФормОтчетов.epf",
+    "metadata_blob": "8fb4cb3427db392f324d1e3860a7871e8fe140ea"
+  },
+  {
+    "donor": "s3_14",
+    "donor_source": "src/smoke_tests/smoke/s3_Develop/s3_14_Проверка_вариантов_отчетов",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "native_settings_key": "Тесты_ПроверкаХранилищаВариантовОтчетов",
+    "source_path": "tests/smoke/Тесты_ПроверкаХранилищаВариантовОтчетов/Тесты_ПроверкаХранилищаВариантовОтчетов",
+    "metadata_xml": "tests/smoke/Тесты_ПроверкаХранилищаВариантовОтчетов/Тесты_ПроверкаХранилищаВариантовОтчетов.xml",
+    "delivery": "native existing",
+    "decisions": [
+      "Native storage norm сохранена; неизвестное имя хранилища теперь error вместо Неопределено=Неопределено false pass. Префикс симметричен native эквивалентом. ПроверятьВариантыБСП opt-in добавляет donor нормы СКД/стандартных команд/хранилищ/имён и описаний вариантов; global module capability + Вычислить, отсутствие конкретного необязательного API skip. Ошибки тела методов остаются error.",
+      "Профили05: явное ХранилищеВариантовОтчетов=ХранилищеВариантовОтчетов подтверждено именем в четырёх pinned Vendor; release_new содержит пустую заглушку. ОтборПоПрефиксу=true сохраняет donor выбор _Демо. Ограничение: donor Исключения по синониму Монитор лицензий (IS Toolkit) не имеют доказанного metadata-эквивалента и не перенесены; native ИсключенияИзПроверок={Отчет:[]} явно пуст. Перенос этого исключения не заявляется.",
+      "Финальное review: отсутствующий конкретный API БСП распознаётся по русскому и английскому native-сообщению; любые другие ошибки тела пробрасываются. Дополнительный публичный API и fallback не вводятся."
+    ],
+    "dependencies": [
+      "явное ХранилищеВариантовОтчетов; opt-in API ВариантыОтчетов"
+    ],
+    "connection": "ordinary tests/smoke",
+    "build_command": "oscript tasks/cepf.os tests/smoke --buildFolderPath build",
+    "output_epf": "build/tests/smoke/Тесты_ПроверкаХранилищаВариантовОтчетов.epf",
+    "metadata_blob": "8d3005a977f582e43cc36137ca354471605c032e"
+  }
+]

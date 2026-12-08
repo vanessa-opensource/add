@@ -1,0 +1,65 @@
+{
+  "baseline_source_sha": "561ef26404a185ab8ffc957df3524bb82b4c9f50",
+  "target_platform": "8.3.23.1912",
+  "target_serialization_version": "2.16",
+  "format_reference": "https://1c-dn.com/library/tutorials/1c_enterprise_developer_guide_8_3_27/?sphrase_id=1808293",
+  "previous_compile": "failed on8.3.23.1912: unknown format2.17; before BSL/exporter execution",
+  "xml_files": [
+    {
+      "path": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации.xml",
+      "before_version": "2.17",
+      "after_version": "2.16",
+      "payload_sha256_ignoring_root_version": "dec29ff66fe30265419ebfe20084ae6b432d61be82670fb928a2db4a5e06f749",
+      "payload_preserved": true,
+      "element_count": 20,
+      "properties": [
+        "Name",
+        "Synonym",
+        "Comment",
+        "DefaultForm",
+        "AuxiliaryForm"
+      ],
+      "attribute_count": 3,
+      "byte_change": "only version=\"2.17\"→version=\"2.16\" in root stamp"
+    },
+    {
+      "path": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма.xml",
+      "before_version": "2.17",
+      "after_version": "2.16",
+      "payload_sha256_ignoring_root_version": "cd943df074b9974a233cb3924840a1385005592663bc82b22abf6c2cead50ca1",
+      "payload_preserved": true,
+      "element_count": 15,
+      "properties": [
+        "Name",
+        "Synonym",
+        "Comment",
+        "FormType",
+        "IncludeHelpInContents",
+        "UsePurposes",
+        "ExtendedPresentation"
+      ],
+      "attribute_count": 3,
+      "byte_change": "only version=\"2.17\"→version=\"2.16\" in root stamp"
+    },
+    {
+      "path": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма/Ext/Form.xml",
+      "before_version": "2.17",
+      "after_version": "2.16",
+      "payload_sha256_ignoring_root_version": "865bfc27fa0e2d482c6ce3516ca32009b6c48bba4cc19f0495169f70d9e1ad72",
+      "payload_preserved": true,
+      "element_count": 74,
+      "properties": [],
+      "attribute_count": 30,
+      "byte_change": "only version=\"2.17\"→version=\"2.16\" in root stamp"
+    }
+  ],
+  "inspection": "ExternalDataProcessor default form/UUID/generated type preserved; Managed FormType and both UsePurposes retained; form attributes, main Object type, buttons/commands/actions/layout/styles/localized titles retained; no properties or forms deleted.",
+  "verification_limit": "Root confirmed native helper compile on8.3.23.1912 for source96d2; source4f9 exporter3passed and native consumption1passed. Helper XML/BSL unchanged. Roundtrip and negative copies remain separate pending gates.",
+  "native_compile_confirmation": {
+    "source_sha": "96d2d48b5999e02109ea7bcc9df043aa9ea6e6fe",
+    "platform": "8.3.23.1912",
+    "result": "root confirmed all3EPF source-build successful; helper format2.16 accepted",
+    "runtime": "Root confirmed source4f9fed814eafd11b8eca8fb1b0ed890c48b1c43f exporter3passed and native configpath+selfcheck1passed; previous96d2 JSONReader encoding error fixed. Negative copies remain pending.",
+    "roundtrip": "not reported; remains pending"
+  }
+}

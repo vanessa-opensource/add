@@ -1,0 +1,19 @@
+{
+  "ADDPlusIntegration": {
+    "OrdinaryDirectory": "D:/verification/build/tests/smoke",
+    "SiblingDirectory": "D:/verification/build/tests/smoke-add-plus",
+    "ExportDirectory": "D:/verification/exporter-output",
+    "EvidenceDirectory": "D:/verification/evidence/integration",
+    "Manifest": "D:/source/tests/add-plus-regression/ADDPlusIntegration/manifest.json",
+    "SafetyProfile": "D:/source/tests/add-plus-regression/ADDPlusIntegration/safety-profile.json",
+    "SourcePins": {
+      "Harness": "<immutable SHA из handoff>",
+      "Framework": "<immutable SHA реально собранного runner/plugins>",
+      "Consumer02": "c57b4d1b41be5aa4bf3a21436e06a8ffdbdd2942",
+      "Consumer03": "91ad15fa59342eb322c45dfb7208db100024ee4c",
+      "Consumer04": "c04ba438acfee0a256621096ae13cf002e059c43",
+      "Helper05": "3fc8f99d301452cc0267df0692fce1c1bbd2cc2d",
+      "Fixture": "lib/CF/83xddNoSync"
+    }
+  }
+}

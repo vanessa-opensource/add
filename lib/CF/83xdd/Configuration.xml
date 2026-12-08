@@ -162,6 +162,7 @@
 			<DataProcessor>Тест_Обработка</DataProcessor>
 			<DataProcessor>ТестОбработка_Форма_ИсключениеПриОткрытии</DataProcessor>
 			<DataProcessor>ТестПадающий_Обработка</DataProcessor>
+			<DataProcessor>xddGuidShow</DataProcessor>
 			<DataProcessor>Тест_ЗагрузчикИзПодсистем_НовыйAPIОбъявленияТестов</DataProcessor>
 			<InformationRegister>РегистрСведений1</InformationRegister>
 			<InformationRegister>РСПодчиненныйРегистратору</InformationRegister>

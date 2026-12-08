@@ -1,0 +1,1 @@
+﻿// Owned metadata regression fixture.
