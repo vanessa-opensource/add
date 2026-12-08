@@ -3,7 +3,12 @@
     "include": [
         "plugins",
         "tools/epf",
-        "tests",
+        "tests/xunit",
+        "tests/smoke",
+        "tests/smoke-add-plus",
+        "tests/smoke-for-ordinary-app",
+        "tests/add-plus-regression",
+        "tests/fixtures",
         "lib",
         "features",
         "vendor",
