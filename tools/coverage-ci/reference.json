@@ -1,0 +1,22 @@
+{
+  "run": "https://vanessa-opensource.github.io/add/ci/46608997054/1/windows/",
+  "head": "a29233b20d97488e6979fb4a6bbf9a45deaa8a35",
+  "suites": {
+    "xunit": {
+      "passed": {
+        "count": 410,
+        "sha256": "844a9c561c2350db329ed7633ba316e5c90c9305d4e9f4d144568d540b5153ab"
+      }
+    },
+    "smoke": {
+      "passed": {
+        "count": 139,
+        "sha256": "d0a157c7c94643b59b43f3875a4a2927d014db144031a36688cb45d37aa8f33c"
+      },
+      "skipped": {
+        "count": 20,
+        "sha256": "12c4963bc82d13c2aa10f80f17491dc0f8ef95191ecb9d54aa61174055d084e2"
+      }
+    }
+  }
+}

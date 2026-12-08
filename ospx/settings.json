@@ -3,10 +3,17 @@
     "include": [
         "plugins",
         "tools/epf",
-        "tests",
+        "tests/xunit",
+        "tests/smoke",
+        "tests/smoke-add-plus",
+        "tests/smoke-for-ordinary-app",
+        "tests/add-plus-regression",
+        "tests/fixtures",
         "lib",
         "features",
-        "vendor"
+        "vendor",
+        "tools/add-plus",
+        "fixtures"
     ],
     "opm_build": [
         "plugins",
@@ -14,12 +21,14 @@
         "tools/epf",
         "lib/featurereader",
         "features/libraries",
-        // "lib/TemplateEpfUF",
-        // "lib/TemplateEpf",
         "lib/video",
-        "vendor"
+        "vendor",
+        "tests/smoke-add-plus",
+        "tools/add-plus",
+        "examples/add-plus"
     ],
     "opm_build_exclude": [
-        "features/libraries/VB"
+        "features/libraries/VB",
+        "features/libraries/UITestRunner/ОткрытьTestClient.featurelegacy"
     ]
 }

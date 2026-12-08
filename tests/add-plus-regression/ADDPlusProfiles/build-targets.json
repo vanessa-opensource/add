@@ -1,0 +1,12 @@
+[
+  {
+    "role": "support helper; not a smoke test",
+    "source": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации.xml",
+    "output": "build/tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации.epf"
+  },
+  {
+    "role": "isolated runtime exporter suite; 3 cases",
+    "source": "tests/add-plus-regression/ADDPlusProfiles/Тесты_ADDPlusProfiles/Тесты_ADDPlusProfiles.xml",
+    "output": "build/tests/add-plus-regression/ADDPlusProfiles/Тесты_ADDPlusProfiles.epf"
+  }
+]

@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<MetaDataObject xmlns="http://v8.1c.ru/8.3/MDClasses" xmlns:app="http://v8.1c.ru/8.2/managed-application/core" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:cmi="http://v8.1c.ru/8.2/managed-application/cmi" xmlns:ent="http://v8.1c.ru/8.1/data/enterprise" xmlns:lf="http://v8.1c.ru/8.2/managed-application/logform" xmlns:style="http://v8.1c.ru/8.1/data/ui/style" xmlns:sys="http://v8.1c.ru/8.1/data/ui/fonts/system" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:v8ui="http://v8.1c.ru/8.1/data/ui" xmlns:web="http://v8.1c.ru/8.1/data/ui/colors/web" xmlns:win="http://v8.1c.ru/8.1/data/ui/colors/windows" xmlns:xen="http://v8.1c.ru/8.3/xcf/enums" xmlns:xpr="http://v8.1c.ru/8.3/xcf/predef" xmlns:xr="http://v8.1c.ru/8.3/xcf/readable" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="2.4">
+	<Recalculation uuid="b178e472-e165-4a0a-a2ce-a61e6c5cb05d">
+		<InternalInfo>
+			<xr:GeneratedType name="RecalculationRecord.ADDPlusS3_Расчет.Перерасчет" category="Record">
+				<xr:TypeId>e70507a8-480e-4364-9690-1e6adc92081d</xr:TypeId>
+				<xr:ValueId>6eafb4b7-9152-4c64-b5e0-2421aba7e7ea</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="RecalculationManager.ADDPlusS3_Расчет.Перерасчет" category="Manager">
+				<xr:TypeId>a202c060-9d1d-48ba-879c-934ab358b7ec</xr:TypeId>
+				<xr:ValueId>8b391983-fdf2-45b0-8f3b-f2a5225e0041</xr:ValueId>
+			</xr:GeneratedType>
+			<xr:GeneratedType name="RecalculationRecordSet.ADDPlusS3_Расчет.Перерасчет" category="RecordSet">
+				<xr:TypeId>e7149523-b008-4378-8cb1-2e409c350eff</xr:TypeId>
+				<xr:ValueId>9a00f0a1-13ac-437d-b0ac-c5fe21d61eb1</xr:ValueId>
+			</xr:GeneratedType>
+		</InternalInfo>
+		<Properties>
+			<Name>Перерасчет</Name>
+			<Synonym>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Перерасчет</v8:content>
+				</v8:item>
+			</Synonym>
+			<Comment/>
+			<DataLockControlMode>Automatic</DataLockControlMode>
+		</Properties>
+
+		<ChildObjects>
+			<Dimension uuid="669649be-599a-4183-b343-f858d15a293a">
+				<Properties>
+					<Name>ИзмерениеПерерасчета</Name>
+					<Synonym/>
+					<Comment/>
+					<RegisterDimension>CalculationRegister.ADDPlusS3_Расчет.Dimension.ИзмерениеОснования</RegisterDimension>
+					<LeadingRegisterData>
+						<xr:Item xsi:type="xr:MDObjectRef">CalculationRegister.ADDPlusS3_Расчет.Dimension.ИзмерениеОснования</xr:Item>
+					</LeadingRegisterData>
+				</Properties>
+			</Dimension>
+		</ChildObjects>
+	</Recalculation>
+</MetaDataObject>
