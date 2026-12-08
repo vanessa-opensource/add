@@ -1,0 +1,77 @@
+name: Покрытие строк Vanessa-ADD
+
+on:
+  pull_request:
+    branches: [develop, master]
+  workflow_call:
+    secrets:
+      ONEC_USERNAME:
+        required: true
+      ONEC_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: xUnit и smoke · Windows x64
+    if: github.repository == 'vanessa-opensource/add' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Установить 1С 8.3.27 x64
+        uses: 1CDevFlow/onec-setup-action@68432cf74a42ddde71e7ed386a1488f8438f49c7
+        with:
+          type: onec
+          onec_version: '8.3.27.2170'
+          cache: false
+        env:
+          ONEC_USERNAME: ${{ secrets.ONEC_USERNAME }}
+          ONEC_PASSWORD: ${{ secrets.ONEC_PASSWORD }}
+
+      - name: Подготовить сборку
+        shell: pwsh
+        run: |
+          $bin = Split-Path (Get-Command 1cv8c.exe).Source
+          "COVERAGE_BIN=$bin" >> $env:GITHUB_ENV
+          python tools/coverage-ci/install.py "$env:RUNNER_TEMP/coverage-tools"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools/coverage-ci/build.py --work "$env:RUNNER_TEMP/coverage-work" --platform $bin --static "$env:RUNNER_TEMP/coverage-tools/static/image/bin/lines-to-cover.bat"
+
+      - name: Измерить покрытие обоих наборов
+        shell: pwsh
+        run: |
+          python tools/coverage-ci/run.py --work "$env:RUNNER_TEMP/coverage-work" --output "$env:RUNNER_TEMP/coverage-run" --platform $env:COVERAGE_BIN --oscript "$env:RUNNER_TEMP/coverage-tools/onescript/bin/oscript.exe"
+
+      - name: Сверить тесты с эталоном и сформировать отчёты
+        shell: pwsh
+        run: |
+          python tools/coverage-ci/report.py --work "$env:RUNNER_TEMP/coverage-work" --run "$env:RUNNER_TEMP/coverage-run" --out "$env:RUNNER_TEMP/coverage-reports"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $report = Get-Content "$env:RUNNER_TEMP/coverage-reports/coverage.md" -Encoding utf8 -Raw
+          ($report -split '(?m)^## Покрытие по каталогам', 2)[0] >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Сохранить отчёты, замеры, JUnit и журналы
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: line-coverage-windows-${{ github.run_attempt }}
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/coverage-reports/
+            ${{ runner.temp }}/coverage-work/*.json
+            ${{ runner.temp }}/coverage-work/*.log
+            ${{ runner.temp }}/coverage-run/environment.json
+            ${{ runner.temp }}/coverage-run/*/*.log
+            ${{ runner.temp }}/coverage-run/*/raw.json
+            ${{ runner.temp }}/coverage-run/*/exit.txt
+            ${{ runner.temp }}/coverage-run/*/junit/*-result.xml
