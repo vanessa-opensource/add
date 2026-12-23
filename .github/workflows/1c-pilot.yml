@@ -1,0 +1,277 @@
+name: Vanessa-ADD
+
+on:
+  push:
+    branches:
+      - ci/github-hosted-pilot
+      - master
+      - develop
+  pull_request:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    if: github.repository == 'vanessa-opensource/add' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    env:
+      ONEC_VERSION: '8.3.27.2170'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            runner: windows-2022
+          - platform: ubuntu
+            runner: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Получить исходники
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Установить зависимости для тонкого клиента и виртуальный экран
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libglu1-mesa libgtk-3-0t64 libwebkit2gtk-4.1-0
+
+      - name: Установить платформу 1С
+        uses: 1CDevFlow/onec-setup-action@68432cf74a42ddde71e7ed386a1488f8438f49c7
+        with:
+          type: onec
+          onec_version: ${{ env.ONEC_VERSION }}
+          cache: false
+        env:
+          ONEC_USERNAME: ${{ secrets.ONEC_USERNAME }}
+          ONEC_PASSWORD: ${{ secrets.ONEC_PASSWORD }}
+
+      - name: Восстановить кэш обработок
+        id: epf-cache
+        uses: actions/cache/restore@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: build/1c-epf-cache
+          key: add-epf-v1-${{ runner.os }}-${{ env.ONEC_VERSION }}-${{ github.sha }}
+          restore-keys: |
+            add-epf-v1-${{ runner.os }}-${{ env.ONEC_VERSION }}-
+
+      - name: Подготовить базу и собрать обработки для тестов
+        id: build
+        shell: pwsh
+        run: ./.github/build-1c-pilot.ps1
+
+      - name: Собрать обработки для релизного пакета
+        id: package-build
+        shell: pwsh
+        run: ./.github/build-1c-pilot.ps1 -Scope Package
+
+      - name: Сохранить кэш обработок
+        if: steps.epf-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: build/1c-epf-cache
+          key: ${{ steps.epf-cache.outputs.cache-primary-key }}
+
+      - name: Собрать релизный пакет OPM
+        if: ${{ !cancelled() && steps.package-build.outcome == 'success' }}
+        shell: pwsh
+        env:
+          ADD_PACKAGE_SNAPSHOT: ${{ (github.ref == 'refs/heads/develop' || (github.event_name == 'pull_request' && runner.os == 'Linux')) && 'true' || 'false' }}
+        run: ./.github/package-1c-pilot.ps1
+
+      - name: Выполнить xUnit и smoke на Windows
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: ./.github/run-1c-pilot.ps1
+
+      - name: Выполнить xUnit и smoke на Ubuntu
+        if: ${{ !cancelled() && runner.os == 'Linux' && steps.build.outcome == 'success' }}
+        shell: bash
+        run: |
+          xvfb-run -a -s '-screen 0 1920x1080x24' pwsh -NoLogo -NoProfile -File ./.github/run-1c-pilot.ps1 \
+            2>&1 | tee build/1c-pilot/logs/client-native.log
+
+      - name: Проверить результаты и записать сводку
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: ./.github/report-1c-pilot.ps1
+
+      - name: Собрать статическую страницу Allure
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        shell: pwsh
+        run: ./.github/generate-allure-pilot.ps1
+
+      - name: Сохранить пакет, обработки, JUnit, Allure и журналы
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: vanessa-add-${{ matrix.platform }}-pilot-${{ github.run_attempt }}
+          path: build/1c-pilot/
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Сохранить OSPX для хаба
+        if: runner.os == 'Linux' && github.ref != 'refs/heads/ci/github-hosted-pilot'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: add-hub-package
+          path: build/1c-pilot/package/add-*.ospx
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 7
+
+      - name: Подготовить HTML Allure к публикации
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: allure-page-${{ github.run_attempt }}-${{ matrix.platform }}
+          path: build/1c-pilot/allure-report/index.html
+          retention-days: 1
+          if-no-files-found: error
+
+  publish-allure:
+    name: Allure на GitHub Pages
+    needs: build-and-test
+    if: ${{ !cancelled() && github.repository == 'vanessa-opensource/add' && github.ref == 'refs/heads/ci/github-hosted-pilot' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    concurrency:
+      group: publish-vanessa-add-allure
+    steps:
+      - name: Получить HTML Allure успешных заданий
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: allure-page-${{ github.run_attempt }}-*
+          path: allure-pages
+
+      - name: Проверить готовность к публикации
+        id: publication
+        env:
+          ALLURE_PAGES_TOKEN: ${{ secrets.ALLURE_PAGES_TOKEN }}
+        shell: bash
+        run: |
+          if ! compgen -G 'allure-pages/*/index.html' > /dev/null; then
+            echo 'В этой попытке нет успешных заданий с отчётом Allure.' >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -z "$ALLURE_PAGES_TOKEN" ]]; then
+            echo 'Для публикации Allure требуется секрет `ALLURE_PAGES_TOKEN`.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Получить ветку официального сайта
+        if: steps.publication.outputs.ready == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: vanessa-opensource/add
+          ref: gh-pages
+          token: ${{ secrets.ALLURE_PAGES_TOKEN }}
+          path: pages
+
+      - name: Опубликовать Allure и добавить ссылки в сводку
+        if: steps.publication.outputs.ready == 'true'
+        shell: bash
+        run: |
+          site=https://vanessa-opensource.github.io/add
+          run_path="ci/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT"
+          published_platforms=()
+          for platform in windows ubuntu; do
+            report="allure-pages/allure-page-$GITHUB_RUN_ATTEMPT-$platform/index.html"
+            if [[ -s "$report" ]]; then
+              install -D "$report" "pages/$run_path/$platform/index.html"
+              published_platforms+=("$platform")
+            fi
+          done
+          git -C pages add -- "$run_path"
+          git -C pages -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Publish Allure for run $GITHUB_RUN_ID (attempt $GITHUB_RUN_ATTEMPT)"
+          git -C pages push origin HEAD:refs/heads/gh-pages
+
+          for platform in "${published_platforms[@]}"; do
+            url="$site/$run_path/$platform/"
+            published="$RUNNER_TEMP/allure-$platform.html"
+            curl --fail --silent --show-error --location --retry 20 --retry-all-errors \
+              --retry-delay 10 --retry-max-time 240 --connect-timeout 10 --max-time 25 \
+              --output "$published" "$url"
+            cmp "pages/$run_path/$platform/index.html" "$published"
+            printf -- '- [Allure %s](%s)\n' "$platform" "$url" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+  release-coverage:
+    name: Покрытие перед публикацией
+    if: github.repository == 'vanessa-opensource/add' && github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')
+    uses: ./.github/workflows/line-coverage.yml
+    secrets:
+      ONEC_USERNAME: ${{ secrets.ONEC_USERNAME }}
+      ONEC_PASSWORD: ${{ secrets.ONEC_PASSWORD }}
+
+  publish-package:
+    name: Публикация OSPX в OneScript Hub
+    needs: [build-and-test, release-coverage]
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: add-hub-${{ github.ref_name == 'develop' && 'develop' || github.run_id }}
+    steps:
+      - name: Получить проверенный пакет
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: add-hub-package
+          path: package
+
+      - name: Отправить пакет в хаб
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HUB_URL: ${{ vars.OSCRIPT_HUB_URL || 'https://hub.oscript.io' }}
+          HUB_POOL: ${{ vars.OSCRIPT_HUB_POOL || 'default' }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_NAME" == develop ]]; then
+            head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq .object.sha)
+            if [[ "$head" != "$GITHUB_SHA" ]]; then
+              echo 'В develop есть более новый коммит. Публикация этого SNAPSHOT пропущена.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+
+          shopt -s nullglob
+          files=(package/add-*.ospx)
+          [[ ${#files[@]} == 1 ]] || { echo 'Ожидается один пакет ADD.' >&2; exit 1; }
+          file=${files[0]}
+          name=${file##*/}
+          hub=${HUB_URL%/}
+          id_token=$(curl --proto '=https' -fsS -G "$ACTIONS_ID_TOKEN_REQUEST_URL" \
+            -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            --data-urlencode "audience=$hub" | jq -er '.value | strings | select(length > 0)')
+          echo "::add-mask::$id_token"
+          status=$(curl --proto '=https' -sS -o "$RUNNER_TEMP/hub-response" -w '%{http_code}' \
+            -H "OAUTH-TOKEN: $id_token" -H "FILE-NAME: $name" \
+            --data-binary "@$file" "$hub/api/v1/pools/$HUB_POOL/push")
+          if [[ "$status" == 200 || "$status" == 201 ]]; then
+            echo "Опубликован $name в $hub (пул $HUB_POOL)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$status" == 409 && "$GITHUB_REF_NAME" == master ]]; then
+            version=${name#add-}
+            digest=$(sha256sum "$file" | cut -d ' ' -f1)
+            if curl --proto '=https' -fsS -H "OAUTH-TOKEN: $id_token" \
+                 "$hub/api/v1/pools/$HUB_POOL/packages/add/versions" |
+               jq -e --arg v "${version%.ospx}" --arg sha "$digest" \
+                 'any(.versions[]; .version == $v and .sha256 == $sha and .yanked == false)' >/dev/null; then
+              echo "$name с той же SHA-256 уже опубликован." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          echo "Хаб не подтвердил публикацию $name (HTTP $status)." >&2
+          cat "$RUNNER_TEMP/hub-response" >&2
+          exit 1
