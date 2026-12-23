@@ -164,6 +164,9 @@
 			<DataProcessor>ТестПадающий_Обработка</DataProcessor>
 			<DataProcessor>xddGuidShow</DataProcessor>
 			<DataProcessor>Тест_ЗагрузчикИзПодсистем_НовыйAPIОбъявленияТестов</DataProcessor>
+			<DataProcessor>Тест_ОбъявлениеСКонтекстом</DataProcessor>
+			<DataProcessor>Тест_ОшибкаОбъявленияОбъекта</DataProcessor>
+			<DataProcessor>Тест_ОшибкаОбъявленияФормы</DataProcessor>
 			<InformationRegister>РегистрСведений1</InformationRegister>
 			<InformationRegister>РСПодчиненныйРегистратору</InformationRegister>
 			<InformationRegister>РСПодчиненРегистраторуПериодический</InformationRegister>
