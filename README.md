@@ -1,4 +1,4 @@
-﻿<a id="markdown-vanessa-automation-driven-development" name="vanessa-automation-driven-development"></a>
+<a id="markdown-vanessa-automation-driven-development" name="vanessa-automation-driven-development"></a>
 # Vanessa Automation Driven Development
 
 [![telegram](https://img.shields.io/badge/telegram-chat-green.svg)](https://t.me/vanessa_opensource_chat)
@@ -36,6 +36,7 @@ Vanessa-ADD is a set of testing tools for [1C:Enterprise 8 platform](http://v8.1
 Возможности:
 
 + готовые универсальные "дымовые тесты" различных видов
++ [профили ADD Plus, отдельные дополнительные проверки и выгрузка снимков поставщика](examples/add-plus/README.md)
 + различные виды тестирования (модульного/юнит, приемочного, сценарного для 1С 8.3, интеграционного, TDD)
 + проверка поведения (BDD/Gherkin)
 + формирование автодокументации в формате Html или Markdown или в виде видео-инструкций.

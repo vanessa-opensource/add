@@ -7,6 +7,7 @@ renames.txt text eol=crlf
 *.feature text
 *.md text
 *.json text
+examples/add-plus/profiles/*/releases/*.json text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
 *.os text eol=crlf

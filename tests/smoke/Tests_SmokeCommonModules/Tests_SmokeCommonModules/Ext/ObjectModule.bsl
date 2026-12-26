@@ -57,7 +57,8 @@ Procedure Fact_SubsystemExists(SubsystemName, Transaction = False) Export
     ParentSubsystem = Metadata;
     For Each ParentName In SplitResult Do
         ParentSubsystem = ParentSubsystem.Subsystems.Find(ParentName);
-        Assertions.ПроверитьТип(ParentSubsystem, "MetadataObject");
+        Assertions.ПроверитьИстину(ParentSubsystem <> Undefined,
+            _StrTemplate("Не удалось найти подсистему {%1}", SubsystemName));
     EndDo;
     
 EndProcedure // Fact_SubsystemExists()
@@ -576,36 +577,66 @@ Function CommonModules() Export
 EndFunction
 
 Function SubsystemContent(SubsystemName) Export
-	
-	Subsystem = Metadata.Subsystems.Find(SubsystemName);
-	Result = New Array;
-	
-	For Each Item In Subsystem.Content Do
-		mItem = New Structure;
-		mItem.Insert("Name", Item.Name);
-		mItem.Insert("FullName", Item.FullName());
-		mItem.Insert("Comment", Item.Comment);
-		Result.Add(mItem);
-	EndDo;
-	
-	Return Result;
-	
+
+    Result = New Array;
+    ProcessedItems = New Map;
+    If Right(SubsystemName, 2) = ".*" Then
+        Subsystem = SubsystemByName(Left(SubsystemName, StrLen(SubsystemName) - 2));
+        For Each ChildSubsystem In Subsystem.Subsystems Do
+            AppendSubsystemContent(Result, ProcessedItems, ChildSubsystem, True);
+        EndDo;
+    Else
+        AppendSubsystemContent(Result, ProcessedItems, SubsystemByName(SubsystemName), False);
+    EndIf;
+    Return Result;
+
 EndFunction
 
+// Wildcard selects descendants, excluding the parent, with each content item once.
+Procedure AppendSubsystemContent(Result, ProcessedItems, Subsystem, Recursively)
+
+    For Each Item In Subsystem.Content Do
+        FullName = Item.FullName();
+        If ProcessedItems.Get(FullName) <> Undefined Then
+            Continue;
+        EndIf;
+        ProcessedItems.Insert(FullName, True);
+        Result.Add(New Structure("Name,FullName,Comment", Item.Name, FullName, Item.Comment));
+    EndDo;
+    If Recursively Then
+        For Each ChildSubsystem In Subsystem.Subsystems Do
+            AppendSubsystemContent(Result, ProcessedItems, ChildSubsystem, True);
+        EndDo;
+    EndIf;
+
+EndProcedure
+
 Function FindSubsystem(ParentSubsystemName, SubsystemName) Export
-	
-	If ParentSubsystemName = "Metadata" Or ParentSubsystemName = Undefined Then
-		ParentSubsystem = Metadata;
-	Else
-		ParentSubsystem = Metadata.Subsystems.Find(ParentSubsystemName);
-	EndIf;
-	ParentSubsystem = ParentSubsystem.Subsystems.Find(SubsystemName);
-	If ParentSubsystem <> Undefined Then
-		Return ParentSubsystem.Name;
-	Else
-		Return Undefined;
-	EndIf;	
-	
+
+    If ParentSubsystemName = "Metadata" Or ParentSubsystemName = Undefined Then
+        Path = SubsystemName;
+    Else
+        Path = ParentSubsystemName + "." + SubsystemName;
+    EndIf;
+    If SubsystemByName(Path) = Undefined Then
+        Return Undefined;
+    EndIf;
+    Return Path;
+
+EndFunction
+
+// Resolve every component within its actual parent, including repeated names.
+Function SubsystemByName(SubsystemName)
+
+    Subsystem = Metadata;
+    For Each Name In _StrSplit(SubsystemName, ".") Do
+        Subsystem = Subsystem.Subsystems.Find(Name);
+        If Subsystem = Undefined Then
+            Return Undefined;
+        EndIf;
+    EndDo;
+    Return Subsystem;
+
 EndFunction
 
 #EndRegion // Internal
@@ -750,7 +781,9 @@ Procedure LoadSubsystemTests(TestsSet, Subsystems)
     GroupSubsystemsNotExists = True;    
     For Each SubsystemName In Subsystems Do
         
-        If Find(SubsystemName, "*") = 0 Then
+        If Find(SubsystemName, "*") = 0
+            Or (Right(SubsystemName, 2) = ".*"
+                And SubsystemByName(Left(SubsystemName, StrLen(SubsystemName) - 2)) = Undefined) Then
             
             If GroupSubsystemsNotExists Then
                 
@@ -809,6 +842,7 @@ Procedure LoadSmokeCommonModuleTests(TestsSet, Subsystems,
         
     EndIf;
     
+    ProcessedCommonModules = New Map;
     PathTemplate = "%1%2.";
     FullPathTemplate = "%1*";
     For Each SubsystemName In Subsystems Do
@@ -850,13 +884,13 @@ Procedure LoadSmokeCommonModuleTests(TestsSet, Subsystems,
                 ParentSubsystem, 
                 SubsystemName, 
                 ExcludedCommonModules, 
-                GroupCommonModulesNotExists);            
+                GroupCommonModulesNotExists, ProcessedCommonModules);
         Else
             LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
                 ParentSubsystem,
                 SubsystemName, 
                 ExcludedCommonModules, 
-                GroupCommonModulesNotExists);    
+                GroupCommonModulesNotExists, ProcessedCommonModules);
         EndIf;
         
     EndDo;
@@ -865,8 +899,8 @@ EndProcedure // LoadSmokeCommonModuleTests()
 
 // Only for internal use.
 //
-Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem, 
-    SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists)
+Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem,
+    SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists, ProcessedCommonModules)
 
     CommonModules = Metadata.CommonModules;
     For Each Item In Subsystem.Content Do
@@ -875,7 +909,8 @@ Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem,
         If Find(FullName, "CommonModule") <> 0
             Or Find(FullName, "ОбщийМодуль") <> 0 Then    
             
-            If ExcludedCommonModules.Find(Item.Name) <> Undefined Then
+            If ExcludedCommonModules.Find(Item.Name) <> Undefined
+                Or ProcessedCommonModules.Get(Item.Name) <> Undefined Then
                 Continue;
             EndIf;
             
@@ -891,6 +926,7 @@ Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem,
                     
             EndIf;
 
+            ProcessedCommonModules.Insert(Item.Name, True);
             AddSmokeCommonModuleTest(TestsSet, Item);   
             
         EndIf;    
@@ -902,7 +938,7 @@ EndProcedure // LoadSmokeCommonModuleTestsFromSubsystem()
 // Only for internal use.
 //
 Procedure RecursivelyLoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
-    ParentSubsystem, SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists)
+    ParentSubsystem, SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists, ProcessedCommonModules)
     
     For Each Subsystem In ParentSubsystem.Subsystems Do
         
@@ -910,13 +946,13 @@ Procedure RecursivelyLoadSmokeCommonModuleTestsFromSubsystem(TestsSet,
             Subsystem, 
             SubsystemName, 
             ExcludedCommonModules, 
-            GroupCommonModulesNotExists);
+            GroupCommonModulesNotExists, ProcessedCommonModules);
             
         RecursivelyLoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
             Subsystem,
             SubsystemName, 
             ExcludedCommonModules, 
-            GroupCommonModulesNotExists);      
+            GroupCommonModulesNotExists, ProcessedCommonModules);
             
     EndDo;
         

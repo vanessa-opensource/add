@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Переход с Vanessa-ADD 6.9.6 на 6.10.2. Дымовые тесты, профили, примеры JSON, несовместимости, изменения xUnit, результаты на Windows и Ubuntu, построчное покрытие BSL, стабильный пакет и SNAPSHOT.">
+<title>Vanessa-ADD 6.10.2 · Переход с 6.9.6</title>
+<style>* { box-sizing: border-box }
+:root { color-scheme: light; --ink:#192a32; --muted:#465c69; --accent:#006659; --light:#ecf5f2; --line:#d5e1df; --navy:#173945; --paper:#fff; --bg:#f2f5f3; --mono:ui-monospace,"Cascadia Mono","DejaVu Sans Mono",Consolas,monospace }
+html { scroll-padding-top:1rem; font:16px/1.57 "Inter","Segoe UI",system-ui,-apple-system,sans-serif }
+body { margin:0; color:var(--ink); background:var(--bg) }
+a { color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.17em; overflow-wrap:anywhere }
+a:hover { color:#124e6b; text-decoration-thickness:2px }
+a:focus-visible { outline:3px solid #ee9c26; outline-offset:3px; border-radius:2px }
+.skip { position:absolute; top:-8rem; left:1rem; z-index:2; background:white; padding:.55rem 1rem }
+.skip:focus { top:1rem }
+.hero { color:#fff; background:var(--navy); padding:2.7rem max(5vw,calc((100vw - 1170px)/2)) 3rem; border-bottom:5px solid #83c3ad }
+.hero-inner { max-width:1050px }
+.eyebrow { font:650 .81rem/1.45 "Segoe UI",system-ui,sans-serif; color:#bde3d8; letter-spacing:.055em; margin:0 0 1rem }
+h1 { font-size:clamp(2.05rem,4.4vw,3.65rem); line-height:1.09; letter-spacing:-.045em; margin:0; max-width:20ch }
+.hero p.dek { font-size:clamp(1.02rem,1.5vw,1.24rem); line-height:1.5; color:#e5f0ef; margin:1.1rem 0 0; max-width:83ch }
+.hero .meta { font-size:.85rem; margin:1.2rem 0 0; color:#d3e6e5 }
+.hero a { color:#dafff1 }
+.wrap { width:min(90%,1170px); margin:auto }
+nav { padding:1.15rem 0 1.2rem; border-bottom:1px solid #cbd8d6 }
+nav strong { margin-right:.9rem; font-weight:700 }
+.navlinks { display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:baseline; font-size:.89rem }
+nav a { font-weight:570 }
+main { padding:1.25rem 0 2.3rem }
+.chapter { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:clamp(1.1rem,3.2vw,2.65rem); margin:0 0 1.1rem; scroll-margin:1rem }
+h2 { color:var(--navy); letter-spacing:-.035em; font-size:clamp(1.55rem,2.6vw,2.2rem); line-height:1.19; margin:0 0 .8rem }
+h3 { color:#234951; line-height:1.26; font-size:1.22rem; letter-spacing:-.02em; margin:1.65rem 0 .48rem }
+p { margin:.48rem 0 .74rem }
+p.lead { font-size:1.065rem; color:var(--muted); max-width:85ch; margin:0 0 1.15rem }
+p.refs { font-size:.8rem; color:#496869; margin:.6rem 0 .2rem; line-height:1.52 }
+.refs a { color:#266259 }
+.refs span { margin-right:.18em }
+code { font-family:var(--mono); font-size:.865em; overflow-wrap:anywhere }
+p code, td code, li code, .k code, .rkey code { background:#eef4f3; border-radius:3px; padding:.05em .2em; color:#194e4b; -webkit-box-decoration-break:clone; box-decoration-break:clone }
+h3 code { font-size:.87em }
+ul { padding-left:1.25em; margin:.5rem 0 .8rem }
+li { margin:.34rem 0 }
+table { border-collapse:collapse; width:100%; margin:.85rem 0 1.05rem; table-layout:fixed }
+th,td { text-align:left; vertical-align:top; overflow-wrap:anywhere }
+thead th { color:#35555a; background:#e8f0ed; font-weight:650; font-size:.83rem; padding:.67rem .8rem; border-bottom:2px solid #cbdad5 }
+tbody td,tbody th { border-bottom:1px solid var(--line); padding:.77rem .8rem; line-height:1.52 }
+tbody th { color:#213f49; font-weight:640 }
+tr:nth-child(even) { background:#f8faf9 }
+.matrix { font-size:.92rem }
+.matrix th:first-child { width:28% }
+.matrix thead th:nth-child(2) { width:34.5% }
+.matrix .k { display:block; margin-top:.32rem; color:#35555b; font-weight:450; line-height:1.36 }
+.matrix .k code { font-size:.78rem; background:transparent; padding:0 }
+.matrix .tid { display:block; width:max-content; margin-bottom:.22rem }
+.tid { color:#2f665b; font:680 .72rem/1.3 var(--mono); letter-spacing:.045em }
+.compact { font-size:.94rem }
+.compact thead th:first-child { width:25% }
+.profiles th:first-child { width:35% }
+.profiles thead th:nth-child(2) { width:16% }
+.profiles thead th:nth-child(3), .profiles thead th:nth-child(4) { width:24.5% }
+.profiles td a { display:inline-block }
+.profiles td small { color:#465c69; display:block }
+.steps,.rules { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.85rem }
+.steps { grid-template-columns:repeat(3,minmax(0,1fr)); margin:.95rem 0 1.2rem }
+.step,.rule { border:1px solid var(--line); border-radius:7px; padding:1.05rem 1.15rem; background:#fbfdfc; min-width:0 }
+.step { border-top:3px solid #5e9b88 }
+.step h3,.rule h3,.callout h3 { margin:0 0 .5rem; font-size:1.08rem }
+.step p,.rule p { font-size:.94rem; line-height:1.51 }
+.rule header { display:flex; gap:.65rem; align-items:baseline }
+.rule .tid { flex:none }
+.rule .rkey { margin:.32rem 0 .72rem }
+.rule .rkey code { font-size:.82rem }
+.rule p.refs { font-size:.79rem }
+.pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; align-items:stretch }
+.listing { min-width:0; margin:.75rem 0; border:1px solid #cbdcda; border-radius:7px; overflow:hidden; background:#f5f8f7 }
+figcaption { padding:.48rem .78rem; color:#274d4c; font-size:.84rem; font-weight:670; border-bottom:1px solid #d7e2df; background:#e8f1ed }
+pre { margin:0; padding:.8rem .83rem; white-space:pre-wrap; overflow-wrap:anywhere; tab-size:2; font: .825rem/1.47 var(--mono); color:#153c43 }
+pre code { font:inherit; color:inherit }
+.callout { background:var(--light); border-left:4px solid #408477; border-radius:0 5px 5px 0; padding:.86rem 1.1rem; margin:1rem 0 0 }
+.callout p:last-child,.step p:last-child,.rule p:last-child { margin-bottom:0 }
+.groups { display:flex; gap:.35rem 1.15rem; flex-wrap:wrap; padding:0; list-style:none; font-size:.91rem }
+.groups li { margin:0 }
+.group-title { margin-top:1.8rem }
+.return { margin:1rem 0 0; font-size:.84rem }
+footer { color:#4a6268; padding:0 0 2rem; font-size:.86rem }
+@media (max-width:900px) { .steps { grid-template-columns:1fr } .step h3,.step p { margin-bottom:.28rem } }
+@media (max-width:720px) {
+  .hero { padding:2.15rem 5vw 2.25rem } .wrap { width:94% } .hero h1 { letter-spacing:-.03em }
+  main { padding-top:.75rem } .chapter { border-radius:8px } .pair,.rules { grid-template-columns:1fr }
+  .listing { margin:.46rem 0 } .pair { gap:.1rem } .navlinks { gap:.25rem .9rem; padding:.2rem .45rem }
+  table,tbody,tr,tbody th,tbody td { display:block; width:100% !important }
+  thead { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip-path:inset(50%) }
+  tbody tr { padding:.6rem .7rem; border:1px solid var(--line); border-radius:5px; margin:.55rem 0 }
+  tbody th,tbody td { padding:.18rem 0; border:0 } .matrix .tid { display:inline; margin-right:.42rem }
+  td[data-label]::before { content:attr(data-label); display:block; font-weight:640; color:#476761; font-size:.79rem; margin-top:.22rem }
+  .refs { margin:.4rem 0 0 } .rule,.step { padding:.85rem .9rem }
+}
+@media print {
+  @page { size:A4; margin:14mm 12mm }
+  html { font-size:10pt } body,.hero,.chapter,.wrap,main { background:white; color:#182a32; padding:0; margin:0; width:100%; border:0 }
+  .hero { padding-bottom:1rem; border-bottom:2pt solid #477e75 } .hero p.dek,.hero .eyebrow,.hero .meta,.hero a { color:#233f43 }
+  nav,.return,footer,.skip { display:none } h1 { font-size:25pt; max-width:unset }
+  .chapter { margin-top:1.55rem } h2,h3,figcaption,thead { break-after:avoid } h2 { font-size:18pt }
+  .rule,.step,figure,tr,.callout { break-inside:avoid } th,td { padding:.4rem }
+  .rules,.steps,.pair { display:block } .rule,.step { margin:.5rem 0 } .matrix { font-size:9.4pt }
+  .refs a { text-decoration:none } .tid { color:#263d41 }
+}
+
+.actions { padding-left:1.55em; max-width:95ch }
+.actions li { padding-left:.35em; margin:.57rem 0 }
+.actions li::marker { color:#215d51; font-weight:700 }
+.hero h1 { max-width:30ch }
+.hero .dek { max-width:77ch }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Перейти к описанию релиза</a>
+<header class="hero"><div class="hero-inner"><p class="eyebrow">Описание релиза · Переход с версии 6.9.6</p>
+<h1>Vanessa-ADD 6.10.2</h1>
+<p class="dek">В обычном дымовом наборе доработаны 24 проверки. Ещё пять проверок ADD Plus можно включить отдельно. Фреймворк точнее передаёт настройки между клиентом и сервером и различает ошибки и пропуски в потоковом JUnit. Отчёт покрытия BSL показывает строки, которые выполнили xUnit и дымовые тесты. Для перехода предусмотрен стабильный пакет 6.10.2, для проверки изменений из develop — 6.10.2-SNAPSHOT.</p>
+<p class="meta"><a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Сравнить версии 6.9.6 и 6.10.2</a> &nbsp;·&nbsp; <a href="#pilot">Пилот на Windows и Ubuntu</a></p>
+</div>
+</header>
+<div class="wrap">
+<nav aria-label="Содержание" id="toc"><div class="navlinks"><strong>Содержание</strong><a href="#overview">Порядок обновления</a><a href="#distribution">Стабильный пакет и SNAPSHOT</a><a href="#compat">Совместимость</a><a href="#profiles">Профили и команды</a><a href="#new-tests">5 новых проверок</a><a href="#existing">24 штатные проверки</a><a href="#examples">Примеры JSON</a><a href="#snapshots">Снимки поставщика</a><a href="#framework">Фреймворк и JUnit</a><a href="#build">Состав и сборка</a><a href="#pilot">Пилот на двух ОС</a><a href="#coverage">Покрытие BSL</a><a href="#proof">Исходная приёмка и 1bdd</a></div>
+</nav>
+<main id="main">
+<section id="overview" class="chapter"><h2>Как перейти с 6.9.6 на 6.10.2</h2>
+<div class="steps"><article class="step"><h3>Если у вас уже есть smoke.json</h3>
+<p>Обновите обработки, плагины и <code>xdd<wbr>Test<wbr>Runner</code> одним комплектом. Сохраните путь <code>tests/smoke</code>, свой файл <code>--xdd<wbr>Config</code>, имена секций и действующие исключения. Для обычного запуска обязательных новых ключей нет.</p>
+</article>
+<article class="step"><h3>Если нужны новые проверки</h3>
+<p>Выберите <code>smoke-add-plus.json</code> своей конфигурации. Включите нужные секции и запустите <code>tests/smoke-add-plus</code> отдельно. В готовых профилях все пять правил выключены.</p>
+</article>
+<article class="step"><h3>Если результаты читает CI</h3>
+<p>При первом прогоне на тестовой копии проверьте причины <code>skipped</code>, счётчики <code>errors</code> и <code>failures</code> и фактический набор объектов. Если ваш CI ожидает хотя бы один тест, проверяйте число выполненных тестов в отчёте. При пустом наборе xUnit возвращает код 0.</p>
+</article>
+</div>
+<p>В 6.9.6 уже были штатные обработки открытия форм, проведения, проверки ролей и правил доработки конфигурации. Для 24 таких обработок перенесены улучшения ADD Plus Виталия Подымникова. Они доступны в обычном наборе. Для пяти новых правил добавлен отдельный каталог. Дополнительно исправлена выборка общих модулей по вложенным подсистемам. Для сопоставления изменений ниже приведены точные ключи JSON.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../add-plus-migration/delivery-map.json">Карта 24 + 5</a> · <a href="https://github.com/vanessa-opensource/add/blob/2deeed6636dfbb84f42ae625fd40c8ab662bb64e/tests/smoke/smoke.example.json">Исходный пример smoke в 6.9.6</a> · <a href="../../examples/add-plus/README.md">Состав поставки</a> · <a href="../../licenses/add-plus-MIT.txt">Автор и лицензия ADD Plus</a></p>
+<h3>В каком порядке обновиться</h3>
+<ol class="actions"><li>Обновите зависимости или собственную сборку ADD до <code>6.10.2</code>. <a href="#distribution">Выберите пакет и способ установки</a>. Если в CI зафиксирован путь к <code>xdd<wbr>Test<wbr>Runner.epf</code> или к конкретным EPF, проверьте, что он ведёт к обновлённым файлам.</li>
+<li>Запустите обычный дымовой набор со своим прежним JSON на отдельной копии базы. Если у вас есть <code>configpath</code>, проверьте каталог каждого подключаемого файла. Для включённых проверок поставщика проверьте эталон, для RLS — перечень объектов.</li>
+<li>Подключайте дополнительные нормы и новые проверки по одной. Для каждой сравните ожидаемые объекты и результат в JUnit с первым прогоном. Сохраните подходящие настройки в профиле своей конфигурации.</li>
+</ol>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="distribution" class="chapter"><h2>Какой пакет установить</h2>
+<p class="lead">В <code>packagedef</code> указана базовая версия <code>6.10.2</code>. Для обновления рабочего проекта выбирайте стабильный выпуск. Сборка <code>6.10.2-SNAPSHOT</code> позволяет проверить изменения из <code>develop</code> на отдельной копии. Оба варианта используют одни и те же профили xUnit и дымовых тестов.</p>
+<table class="compact"><thead><tr><th scope="col">Источник</th><th scope="col">Файлы при переходе с 6.9.6</th><th scope="col">Что произойдёт при следующей сборке</th></tr>
+</thead><tbody><tr><th scope="row">Стабильный выпуск из <code>master</code></th><td data-label="Файлы при переходе с 6.9.6"><code>add-6.10.2.ospx</code><br><code>add-6.10.2.zip</code></td><td data-label="Что произойдёт при следующей сборке">У опубликованной версии фиксированное содержимое. Для изменения пакета нужен новый номер. Повторную отправку того же файла CI распознаёт по SHA-256.</td></tr>
+<tr><th scope="row">Промежуточная сборка из <code>develop</code></th><td data-label="Файлы при переходе с 6.9.6"><code>add-6.10.2-SNAPSHOT.ospx</code><br><code>add-6.10.2-SNAPSHOT.zip</code></td><td data-label="Что произойдёт при следующей сборке">Новая сборка заменяет предыдущую под тем же номером. Если нужно воспроизвести результат, сохраните использованный файл и его SHA-256.</td></tr>
+</tbody></table>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../packagedef#L175-L188">Как формируется номер версии</a> · <a href="../../releaseCheck.md#L34-L45">Правила публикации для master и develop</a> · <a href="#hub-publish">Настройки сборки и публикации</a></p>
+<h3>Установка через OPM</h3>
+<p>После публикации релиза в настроенном хабе укажите точную версию. Если проверяете пакет из GitHub Actions, распакуйте артефакт и выполните вторую команду в каталоге с выбранным файлом <code>.ospx</code>. В обоих примерах ключ <code>--local</code> устанавливает ADD в <code>oscript_<wbr>modules/add</code> текущего каталога.</p>
+<div class="pair"><figure class="listing"><figcaption>Стабильная версия из хаба после публикации</figcaption><pre><code class="language-sh">opm install --local add@6.10.2</code></pre></figure><figure class="listing"><figcaption>Проверка SNAPSHOT из скачанного файла</figcaption><pre><code class="language-sh">opm install --local -f add-6.10.2-SNAPSHOT.ospx</code></pre></figure></div>
+<p>Для установки стабильного файла той же командой передайте <code>add-6.10.2.ospx</code>. При ручной установке без OPM распакуйте соответствующий ZIP и укажите в CI путь к <code>xdd<wbr>Test<wbr>Runner.epf</code> из этого комплекта. Если имя ZIP зафиксировано в вашем скрипте, для сборок из <code>develop</code> добавьте к номеру суффикс <code>-SNAPSHOT</code>.</p>
+<p>OPM 1.1.2 читает <code>packagedef</code> при установке. Теперь ADD задаёт адрес репозитория только в версиях OPM, которые поддерживают это поле. Чтение описания проверено как в OPM 1.1.2, так и в современном OPM.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="https://github.com/oscript-library/opm/blob/cbe99c1f309852113130b557186544a5bb80a198/src/cmd/%D0%9A%D0%BB%D0%B0%D1%81%D1%81%D1%8B/%D0%9A%D0%BE%D0%BC%D0%B0%D0%BD%D0%B4%D0%B0Opm_Install.os#L6-L28">Параметры install в OPM 1.1.2</a> · <a href="../../README.md#L72-L78">Ручная установка из ZIP</a> · <a href="../../packagedef#L178-L185">Совместимость описания с OPM 1.1.2</a></p>
+<h3 id="package-check">Проверка сборки пакетов · 2 декабря 2026 года</h3>
+<p>Задание на Windows Server 2022 собрало стабильную версию за 8 мин 20 с, на Ubuntu 24.04 — SNAPSHOT за 11 мин 55 с. Время включает тесты на тонком клиенте 1С <code>8.3.27.2170</code>. На каждой ОС прошли 410 xUnit-тестов и 139 дымовых, ещё 20 дымовых пропущены. Ошибок — 0. Отдельное задание покрытия на Windows заняло 19 мин 46 с и зафиксировало 14 451 из 68 662 исполняемых строк (21,05 %).</p>
+<p>На офисном стенде оба OSPX установили в отдельные каталоги. Для каждого сверили версию в <code>opm-metadata.xml</code> и наличие <code>xdd<wbr>Test<wbr>Runner.epf</code> и <code>bdd<wbr>Runner.epf</code>. SHA-256 файла из артефакта <code>add-hub-package</code> совпала с SHA-256 пакета Ubuntu. В этом запуске GitHub Actions сохранил оба варианта, а задание отправки в хаб получило статус <code>skipped</code>. Срок хранения пакетов в артефактах этого запуска — семь дней.</p>
+
+
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="compat" class="chapter"><h2>Какие настройки и результаты проверить</h2>
+<p class="lead">Эти случаи могут изменить охват или результат тестов даже с прежним JSON. Используйте строки, которые относятся к вашему профилю.</p>
+<table class="compact"><thead><tr><th scope="col">Что есть в профиле или в CI</th>
+<th scope="col">Что увидите в 6.10.0</th>
+<th scope="col">Что сделать при переходе</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">Вложенные JSON и перенос профиля</th>
+<td data-label="Что увидите в 6.10.0">Явно заданный отсутствующий файл, неверный JSON, цикл или корень неподходящего типа дают ошибку с путём. Ссылка внутри вложенного файла разрешается от его каталога.</td>
+<td data-label="Что сделать при переходе">Копируйте профиль вместе с подключаемыми файлами. Исправьте относительные пути. Поля, которые должны остаться внутри узла с <code>configpath</code>, перенесите в подключаемый файл.</td>
+</tr>
+<tr><th scope="row">Проверки поставщика и префиксов</th>
+<td data-label="Что увидите в 6.10.0">У включённых S3_01 и S3_03 отсутствие обязательного снимка становится ошибкой. В общих снимках проверяются имя конфигурации, редакция и структура данных. У S3_03, S3_04 и S3_05 пустой обязательный <code>Префикс</code> даёт ошибку.</td>
+<td data-label="Что сделать при переходе">Для общего снимка выгрузите эталон точного релиза поставщика. Если используете прежний строковый путь внутри настройки S3_01 или S3_03, проверьте существование файла. Для активных правил префикса задайте свой реальный префикс.</td>
+</tr>
+<tr><th scope="row">Ограничения доступа к данным (RLS) и роли</th>
+<td data-label="Что увидите в 6.10.0">При <code>Используется=true</code> пустое <code>Объекты<wbr>Метаданных</code> даёт пропуск. Неизвестная категория или неправильный тип исключений дают ошибку профиля. Это существенно, в частности, для готового профиля БСП.</td>
+<td data-label="Что сделать при переходе">Оставьте свои прежние категории и маски. Если начинали с пустой структуры, добавьте реальные объекты. Исключения ролей задавайте объектом с полем <code>Роль</code> и массивом имён.</td>
+</tr>
+<tr><th scope="row">Основные формы и хранилище вариантов</th>
+<td data-label="Что увидите в 6.10.0">Явно указанная несуществующая общая форма или неизвестное имя хранилища приводят к ошибке. Для основной формы настройки и основной формы варианта исправлено чтение соответствующих назначений конфигурации.</td>
+<td data-label="Что сделать при переходе">Сверьте короткие имена с метаданными. Для S3_13 проверьте три назначения. Для контроля хранилища в S3_14 укажите его действительное имя.</td>
+</tr>
+<tr><th scope="row">Общие модули во вложенных подсистемах</th>
+<td data-label="Что увидите в 6.10.0"><code>Smoke<wbr>Common<wbr>Modules.Subsystems</code> различает точный путь и путь с <code>.*</code>. Неверный путь вызывает падение с именем подсистемы. Модуль из пересекающихся отборов исполняется один раз.</td>
+<td data-label="Что сделать при переходе">Когда нужны собственные модули подсистемы и модули всех её потомков, включите оба селектора, например <code>["A.B", "A.B.*"]</code>. Проверьте списки ожидаемых тестов в CI.</td>
+</tr>
+<tr><th scope="row">Свой загрузчик результатов или пороги CI</th>
+<td data-label="Что увидите в 6.10.0">Отключённые правила, исключённые объекты и неприменимые выборки во многих случаях теперь видны как пропуски. Потоковый JUnit для одного результата больше не меняет местами число ошибок и число пропусков.</td>
+<td data-label="Что сделать при переходе">Если CI компенсировал прежнюю перестановку, удалите корректировку. Разбирайте <code>failures</code>, <code>errors</code> и <code>skipped</code> отдельно. Для покрытия проверяйте, какие сценарии действительно выполнились.</td>
+</tr>
+<tr><th scope="row">Пакетный запуск с пустым набором xUnit</th>
+<td data-label="Что увидите в 6.10.0">Если обработка не зарегистрировала ни одного теста, <code>vrunner xunit</code> завершится с кодом <code>0</code>. До исправления файл статуса содержал <code>1</code>.</td>
+<td data-label="Что сделать при переходе">Если в этом задании тесты обязательны, проверяйте наличие отчёта и число выполненных тестов. <a href="#empty-set">Пример и новый код возврата</a></td>
+</tr>
+<tr><th scope="row">Внешние обработки с собственными тестами</th>
+<td data-label="Что увидите в 6.10.0">Прежние сигнатуры регистрации остаются рабочими. Исключение из тела метода регистрации теперь видно при загрузке. <code>Настройки<wbr>Тестов()</code> читает снимок текущего запуска.</td>
+<td data-label="Что сделать при переходе">Если тест раньше зависел от кеша другого запуска, читайте настройки через текущий контекст. При ошибке загрузки исправьте тело метода регистрации.</td>
+</tr>
+</tbody>
+</table>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../xdd/Плагин-Настройки.MD">Правила чтения JSON</a> · <a href="../../tests/smoke/Тесты_ПроверкаСтандартныхРолей/Тесты_ПроверкаСтандартныхРолей/Forms/Форма/Ext/Form/Module.bsl#L153-L174">Формат исключений</a> · <a href="../../tests/smoke/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика/Forms/Форма/Ext/Form/Module.bsl#L113-L159">Выбор обязательного снимка</a> · <a href="../../tests/fixtures/SmokeNestedSubsystems/README.md">Примеры подсистем</a> · <a href="../../plugins/ГенераторОтчетаJUnitXML/ГенераторОтчетаJUnitXML/Ext/ObjectModule.bsl#L126-L136">Исправленные счётчики</a></p>
+<aside class="callout"><h3>Если раньше запускали отдельный add_plus</h3>
+<p>Готовые профили уже используют имена секций Vanessa-ADD. При ручном переносе донорских файлов сопоставьте номера S1–S3 с таблицей ниже. В S2_01 и S2_04 перенесите <code>Префикс<wbr>Объектов</code> в <code>Префикс</code>, в S3_07 перенесите <code>Имя<wbr>Подсистемы</code> в <code>Подсистема</code>. Для S3_14 добавляйте исключения по имени метаданных отчёта. При переносе донорских настроек RLS задайте область явно. Для профиля штатного ADD 6.9.6 эти переименования не требуются.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../examples/add-plus/README.md">Правила переноса профилей add_plus</a></p>
+</aside>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="profiles" class="chapter"><h2>Выбор профиля и запуск</h2>
+<p class="lead">Для четырёх прикладных релизов и заготовки своей конфигурации поставляются отдельные файлы для обычного и дополнительного наборов. В таблице посчитаны флаги <code>Используется</code> в самих файлах.</p>
+<table class="profiles"><thead><tr><th scope="col">Конфигурация</th>
+<th scope="col">Релиз</th>
+<th scope="col">Обычные проверки</th>
+<th scope="col">Новые проверки</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">БСП, демобаза</th>
+<td data-label="Релиз"><code>3.1.11.173</code></td>
+<td data-label="Обычные проверки"><a href="../../examples/add-plus/profiles/bsp-3.1.11.173/smoke.json">smoke.json</a><small>Включено 21 из 24</small></td>
+<td data-label="Новые проверки"><a href="../../examples/add-plus/profiles/bsp-3.1.11.173/smoke-add-plus.json">smoke-add-plus.json</a><small>Включено 0 из 5</small></td>
+</tr>
+<tr><th scope="row">Управление холдингом</th>
+<td data-label="Релиз"><code>3.2.10.32</code></td>
+<td data-label="Обычные проверки"><a href="../../examples/add-plus/profiles/uh-3.2.10.32/smoke.json">smoke.json</a><small>Включено 7 из 24</small></td>
+<td data-label="Новые проверки"><a href="../../examples/add-plus/profiles/uh-3.2.10.32/smoke-add-plus.json">smoke-add-plus.json</a><small>Включено 0 из 5</small></td>
+</tr>
+<tr><th scope="row">Зарплата и управление персоналом КОРП</th>
+<td data-label="Релиз"><code>3.1.30.230</code></td>
+<td data-label="Обычные проверки"><a href="../../examples/add-plus/profiles/zup-corp-3.1.30.230/smoke.json">smoke.json</a><small>Включено 8 из 24</small></td>
+<td data-label="Новые проверки"><a href="../../examples/add-plus/profiles/zup-corp-3.1.30.230/smoke-add-plus.json">smoke-add-plus.json</a><small>Включено 0 из 5</small></td>
+</tr>
+<tr><th scope="row">ERP. Управление холдингом</th>
+<td data-label="Релиз"><code>3.2.8.9</code></td>
+<td data-label="Обычные проверки"><a href="../../examples/add-plus/profiles/erp-uh-3.2.8.9/smoke.json">smoke.json</a><small>Включено 10 из 24</small></td>
+<td data-label="Новые проверки"><a href="../../examples/add-plus/profiles/erp-uh-3.2.8.9/smoke-add-plus.json">smoke-add-plus.json</a><small>Включено 0 из 5</small></td>
+</tr>
+<tr><th scope="row">Заготовка своего релиза</th>
+<td data-label="Релиз"><code>0.0.0.0</code></td>
+<td data-label="Обычные проверки"><a href="../../examples/add-plus/profiles/release_new/smoke.json">smoke.json</a><small>Включено 0 из 24</small></td>
+<td data-label="Новые проверки"><a href="../../examples/add-plus/profiles/release_new/smoke-add-plus.json">smoke-add-plus.json</a><small>Включено 0 из 5</small></td>
+</tr>
+</tbody>
+</table>
+<p>Значение «включено» взято из полей <code>Используется</code>. Фактическое число пройденных сценариев зависит от метаданных и данных базы. В штатном каталоге есть и проверки за пределами списка из 24. Для своей конфигурации скопируйте <code>release_<wbr>new</code>, замените имя-заглушку и <code>0.0.0.0</code>, выгрузите снимки своего релиза и задайте свои префикс и исключения.</p>
+<h3>Два независимых запуска</h3>
+<p>Команды для vanessa-runner 2.2.2 выполняются из корня проекта с уже собранными EPF. В примере используется отдельная тестовая копия БСП. Подставьте путь к своей копии и установленную версию платформы. Проверки записи и проведения используют данные этой базы.</p>
+<figure class="listing"><figcaption>Обычный smoke · vanessa-runner 2.2.2</figcaption>
+<pre><code class="language-sh">vrunner xunit ./build/tests/smoke --ibconnection /F./build/disposable-bsp --v8version 8.3.23.1912 --xddConfig ./examples/add-plus/profiles/bsp-3.1.11.173/smoke.json</code></pre></figure>
+<figure class="listing"><figcaption>Только пять новых · vanessa-runner 2.2.2</figcaption>
+<pre><code class="language-sh">vrunner xunit ./build/tests/smoke-add-plus --ibconnection /F./build/disposable-bsp --v8version 8.3.23.1912 --xddConfig ./examples/add-plus/profiles/bsp-3.1.11.173/smoke-add-plus.json</code></pre></figure>
+<p>Выберите профиль явно через <code>--xdd<wbr>Config</code> при каждом запуске. В vanessa-runner 3.0.1 для того же набора применяется <code>vrunner test xunit</code> с опциями перед позиционным путём. Штатная упаковка ADD в этом PR рассчитана на 2.2.2.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../examples/add-plus/README.md">Команды сборки и запуска</a> · <a href="../add-plus-migration/runner-compatibility.md">Синтаксис обеих версий runner</a></p>
+<figure class="listing"><figcaption>Тот же дополнительный набор · vanessa-runner 3.0.1</figcaption>
+<pre><code class="language-sh">vrunner test xunit --ibconnection /F./build/disposable-bsp --xddConfig ./examples/add-plus/profiles/bsp-3.1.11.173/smoke-add-plus.json ./build/tests/smoke-add-plus</code></pre></figure>
+<p>Если используете отдельный экземпляр раннера, передайте путь к согласованному <code>xdd<wbr>Test<wbr>Runner.epf</code> через <code>--pathxunit</code>. После первого запуска с исходным дополнительным профилем ожидайте пять пропусков с причиной отключения.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../add-plus-migration/runner-compatibility.md">Параметры запуска изолированной сборки</a> · <a href="../../examples/add-plus/README.md">Ожидаемый результат первого запуска</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="new-tests" class="chapter"><h2>Пять новых проверок ADD Plus</h2>
+<p>Все пять проверок начинают работу с <code>Используется=false</code>. Найдите секцию в <code>smoke-add-plus.json</code> своего релиза, включите её и заполните указанные ниже поля. Начальные значения в коде и явные значения из примера БСП отмечены отдельно там, где они отличаются.</p>
+<div class="rules"><article class="rule" id="s1_00" data-kind="new"><header><span class="tid">S1_00</span><h3>Самодиагностика профиля</h3>
+</header>
+<p class="rkey"><code>Тесты_<wbr>Проверка<wbr>Настроек<wbr>ADDPlus</code></p>
+<p>При <code>Используется=true</code> проверяет <code>Информация.Имя<wbr>Конфигурации</code> и <code>Информация.Редакция</code> по текущей базе. У флагов <code>Проверять<wbr>Конфигурацию<wbr>Поставщика</code> и <code>Проверять<wbr>Предопределенные<wbr>Элементы<wbr>Поставщика</code> начальное значение <code>false</code>.</p>
+<p>Чтобы проверить оба снимка, включите оба флага. Другой релиз, неверный корень или тип данных дают ошибку профиля.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke-add-plus/Тесты_ПроверкаНастроекADDPlus/Тесты_ПроверкаНастроекADDPlus/Ext/ObjectModule.bsl#L32-L79">Исходник BSL</a></p>
+</article>
+<article class="rule" id="s1_08" data-kind="new"><header><span class="tid">S1_08</span><h3>Сортировка объектов метаданных</h3>
+</header>
+<p class="rkey"><code>Тесты_<wbr>Проверка<wbr>Сортировки<wbr>Объектов</code></p>
+<p>Начальные значения — <code>Направление="Возр"</code> и <code>Исключения=[]</code>. Допустимы <code>Возр</code> и <code>Убыв</code>. Исключения задаются полными именами, например <code>Справочник.Валюты</code>.</p>
+<p>Проверяется фактический порядок имён в 29 коллекциях метаданных. Объекты расширений исключаются. Для сравнения в коллекции нужны хотя бы два объекта. Нарушенный порядок даёт провал.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke-add-plus/Тесты_ПроверкаСортировкиОбъектов/Тесты_ПроверкаСортировкиОбъектов/Ext/ObjectModule.bsl#L24-L90">Исходник BSL</a></p>
+</article>
+<article class="rule" id="s2_06" data-kind="new"><header><span class="tid">S2_06</span><h3>Принадлежность роли профилю доступа</h3>
+</header>
+<p class="rkey"><code>Тесты_<wbr>Проверка<wbr>Принадлежности<wbr>Роли<wbr>Профилю</code></p>
+<p>У <code>Отбор<wbr>По<wbr>Префиксу</code> начальное значение <code>false</code>. При включении отбора заполните <code>Префикс</code>. У <code>Выводить<wbr>Исключения</code> в коде <code>true</code>, в примере БСП — <code>false</code>. В <code>Исключения<wbr>Из<wbr>Проверок.Роль</code> перечислите точные имена. Значение <code>["*"]</code> исключает все роли.</p>
+<p>В базе с активными профилями БСП выбранная роль должна входить хотя бы в один из них. Отсутствие такой связи даёт провал. Отсутствие подсистемы, нужных полей или активных профилей даёт пропуск.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke-add-plus/Тесты_ПроверкаПринадлежностиРолиПрофилю/Тесты_ПроверкаПринадлежностиРолиПрофилю/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</article>
+<article class="rule" id="s3_02" data-kind="new"><header><span class="tid">S3_02</span><h3>Префиксы предопределённых элементов</h3>
+</header>
+<p class="rkey"><code>Тесты_<wbr>Проверка<wbr>Префикса<wbr>Предопределенных<wbr>Элементов</code></p>
+<p>Нужны непустой <code>Префикс</code> и снимок <code>Предопределенные<wbr>Элементы<wbr>Поставщика</code>. В коде <code>Префиксы<wbr>Расширений=[]</code>, <code>Отбор<wbr>По<wbr>Префиксу=false</code>, <code>Исключения<wbr>Из<wbr>Проверок={}</code>, <code>Проверять<wbr>Код=true</code>.</p>
+<p>У нового элемента проверяется имя и, при заполненном доступном коде, отдельно код. Допустим основной префикс или один из префиксов расширений. Отбор по префиксу ограничивает владельцев элементов. Пустой набор даёт пропуск.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke-add-plus/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов/Тесты_ПроверкаПрефиксаПредопределенныхЭлементов/Forms/Форма/Ext/Form/Module.bsl#L43-L97">Исходник BSL</a></p>
+</article>
+<article class="rule" id="s3_09" data-kind="new"><header><span class="tid">S3_09</span><h3>Формы новых объектов по шаблону</h3>
+</header>
+<p class="rkey"><code>Тесты_<wbr>Проверка<wbr>Форм<wbr>Новых<wbr>Объектов<wbr>По<wbr>Шаблону</code></p>
+<p>Нужны непустой <code>Префикс</code> и <code>Шаблоны<wbr>Форм</code>. Виды — <code>Справочник</code> и <code>Документ</code>, назначения — <code>Форма<wbr>Объекта</code>, <code>Форма<wbr>Списка</code> и <code>Форма<wbr>Выбора</code>. Задайте полное имя существующей формы для каждого выбранного назначения. <code>Исключения<wbr>Из<wbr>Проверок={}</code>.</p>
+<p>Проверяется наличие элементов шаблона. Если в шаблоне задана версия, она должна совпасть. Для поля «Комментарий» учитывается кнопка выбора, для «Ссылка» вне формы объекта — видимость. <code>Проверять<wbr>Подключаемые<wbr>Команды<wbr>БСП=false</code>. Если включить этот флаг на базе без нужного API, проверка получает пропуск. Оставленные в выбранных назначениях пустые строки дают ошибку.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke-add-plus/Тесты_ПроверкаФормНовыхОбъектовПоШаблону/Тесты_ПроверкаФормНовыхОбъектовПоШаблону/Forms/Форма/Ext/Form/Module.bsl#L43-L110">Исходник BSL</a></p>
+</article>
+</div>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../examples/add-plus/profiles/bsp-3.1.11.173/smoke-add-plus.json">Все пять секций готового профиля БСП</a> · <a href="../add-plus-migration/delivery-map.json">Карта поставки</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="existing" class="chapter"><h2>Изменения 24 штатных дымовых проверок</h2>
+<p>В каждой строке указано имя секции, которое читает ADD. Номер S1, S2 или S3 связывает штатную обработку с картой переноса ADD Plus. Обозначения вида <code>флаг=false</code> дают начальное значение в коде, если рядом не указан конкретный профиль. Пустой отбор и выключение во многих проверках теперь видны в отчёте отдельным пропуском.</p>
+<ul class="groups"><li><a href="#group-s1">S1 · 7 проверок</a></li>
+<li><a href="#group-s2">S2 · 5 проверок</a></li>
+<li><a href="#group-s3">S3 · 12 проверок</a></li>
+</ul>
+<h3 class="group-title" id="group-s1">S1. Формы, печать и работа с данными</h3>
+<table class="matrix"><thead><tr><th scope="col">Проверка и ключ JSON</th>
+<th scope="col">Что меняется в профиле</th>
+<th scope="col">Что произойдёт при запуске</th>
+</tr>
+</thead>
+<tbody><tr id="s1_01" data-kind="existing"><th scope="row"><span class="tid">S1_01</span><strong>Открытие форм</strong><span class="k"><code>Тесты_<wbr>Открытие<wbr>Форм<wbr>Конфигурации</code></span></th>
+<td data-label="Настройки">Для прежнего профиля подходит ключ <code>smoke</code>. Укажите отбор по префиксу, подсистеме, избранным объектам и функциональным опциям, если вы их использовали.</td>
+<td data-label="При запуске">При отключении появляется явный пропуск. В охват по-прежнему входят формы регистров сведений и накопления.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ОткрытиеФормКонфигурации/Тесты_ОткрытиеФормКонфигурации/Forms/УправляемаяФорма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s1_02" data-kind="existing"><th scope="row"><span class="tid">S1_02</span><strong>Макеты СКД</strong><span class="k"><code>тесты_<wbr>Проверка<wbr>Макетов<wbr>СКД</code></span></th>
+<td data-label="Настройки">Используйте прежние списки <code>Исключения<wbr>Общих<wbr>Макетов</code>, <code>Исключения<wbr>По<wbr>Имени<wbr>Метаданных</code> и <code>Исключения<wbr>По<wbr>Имени<wbr>Макетов</code>. Ключ <code>тесты_<wbr>Проверка<wbr>Макетов<wbr>СКД</code> уже использовался в 6.9.6.</td>
+<td data-label="При запуске">Когда все макеты исключены или проверка выключена, в результате видна причина пропуска.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ПроверкаМакетовСКД/тесты_ПроверкаМакетовСКД/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s1_03" data-kind="existing"><th scope="row"><span class="tid">S1_03</span><strong>Печатные формы</strong><span class="k"><code>тесты_<wbr>Формирование<wbr>Печатных<wbr>Форм</code></span></th>
+<td data-label="Настройки">Добавлено <code>Условия<wbr>Печати<wbr>УХ=false</code>. Старый ключ секции — <code>Формирование<wbr>Печатных<wbr>Форм</code>. Настройки <code>Пропускать<wbr>Пустые<wbr>Формы</code>, числа документов и исключений действуют как раньше.</td>
+<td data-label="При запуске">При <code>true</code> проверка применяет условия видимости печати УХ с учётом доступных метаданных. Исключённый объект пропускается до получения его команд печати. Отсутствие подходящих документов или возможностей БСП даёт пропуск.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ФормированиеПечатныхФорм/тесты_ФормированиеПечатныхФорм/Ext/ObjectModule.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s1_04" data-kind="existing"><th scope="row"><span class="tid">S1_04</span><strong>Ввод на основании</strong><span class="k"><code>smoke<wbr>Input<wbr>Based<wbr>On</code></span></th>
+<td data-label="Настройки">Сохраните <code>smoke<wbr>Input<wbr>Based<wbr>On</code> и списки пар в <code>Исключения.Документы<wbr>Проведенные</code> и <code>Исключения.Документы<wbr>Не<wbr>Проведенные</code>.</td>
+<td data-label="При запуске">В имени сценария видна пара «что вводим / документ-основание». Пустой отбор явно пропускается.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Smoke_InputBasedOn/Smoke_InputBasedOn/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s1_05" data-kind="existing"><th scope="row"><span class="tid">S1_05</span><strong>Проведение документов</strong><span class="k"><code>Проведение<wbr>Документов</code></span></th>
+<td data-label="Настройки">Добавлено <code>Только<wbr>За<wbr>Последние<wbr>Полгода=false</code>. Имя секции — <code>Проведение<wbr>Документов</code>. Число документов, <code>Только<wbr>Проводим</code>, <code>Сравнение<wbr>Движений<wbr>Без<wbr>Номера<wbr>Строки</code> и <code>Исключения<wbr>Из<wbr>Проверки<wbr>Движений</code> по-прежнему задаются отдельно.</td>
+<td data-label="При запуске">При <code>true</code> отбираются проведённые документы с датой от текущей даты сеанса минус шесть месяцев до текущей даты. Для проведения учитывается разрешение изменения объекта в модели сервиса.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ПроведениеДокументов/тесты_ПроведениеДокументов/Ext/ObjectModule.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s1_06" data-kind="existing"><th scope="row"><span class="tid">S1_06</span><strong>Запись элементов справочников</strong><span class="k"><code>тесты_<wbr>Запись<wbr>Элементов<wbr>Справочников</code></span></th>
+<td data-label="Настройки">Добавлено <code>Пропускать<wbr>Устаревшие<wbr>Объекты=false</code>. Старое имя секции — <code>Запись<wbr>Элементов<wbr>Справочников</code>. Сохраняются исключения и количества первых и последних элементов.</td>
+<td data-label="При запуске">При <code>true</code> из отбора уходят справочники, имена которых начинаются с «Удалить». У самой записи элементов уже был отбор непомеченных и непредопределённых записей.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ЗаписьЭлементовСправочников/тесты_ЗаписьЭлементовСправочников/Ext/ObjectModule.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s1_07" data-kind="existing"><th scope="row"><span class="tid">S1_07</span><strong>Запись групп справочников</strong><span class="k"><code>тесты_<wbr>Запись<wbr>Групп<wbr>Справочников</code></span></th>
+<td data-label="Настройки">Добавлены <code>Пропускать<wbr>Устаревшие<wbr>Объекты=false</code> и <code>Только<wbr>Непомеченные<wbr>Непредопределенные=false</code>. Старое имя секции — <code>Запись<wbr>Групп<wbr>Справочников</code>.</td>
+<td data-label="При запуске">Первый флаг убирает справочники, имена которых начинаются с «Удалить». Второй убирает группы с пометкой удаления или заполненным именем предопределённых данных. Их можно включать независимо.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ЗаписьГруппСправочников/тесты_ЗаписьГруппСправочников/Ext/ObjectModule.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<h3 class="group-title" id="group-s2">S2. Роли и права</h3>
+<table class="matrix"><thead><tr><th scope="col">Проверка и ключ JSON</th>
+<th scope="col">Что меняется в профиле</th>
+<th scope="col">Что произойдёт при запуске</th>
+</tr>
+</thead>
+<tbody><tr id="s2_01" data-kind="existing"><th scope="row"><span class="tid">S2_01</span><strong>Стандартные роли</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Стандартных<wbr>Ролей</code></span></th>
+<td data-label="Настройки">Для отбора ролей профиль ADD читает <code>Префикс</code> вместе с <code>Отбор<wbr>По<wbr>Префиксу</code>. Исключения имеют вид <code>{"Роль":["Имя<wbr>Роли"]}</code> внутри <code>Исключения<wbr>Из<wbr>Проверок</code>.</td>
+<td data-label="При запуске">Списки <code>Основные<wbr>Роли</code> и <code>Стандартные<wbr>Роли</code> продолжают задавать ожидания. Неверный формат исключений диагностируется, пустой отбор даёт пропуск.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаСтандартныхРолей/Тесты_ПроверкаСтандартныхРолей/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s2_02" data-kind="existing"><th scope="row"><span class="tid">S2_02</span><strong>Права на чтение</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Прав<wbr>На<wbr>Чтение<wbr>Объектов</code></span></th>
+<td data-label="Настройки">Добавлено <code>Проверять<wbr>Просмотр=false</code>. Существующие префиксы и <code>Исключения<wbr>Из<wbr>Проверок</code> применяются к выбранным объектам.</td>
+<td data-label="При запуске">При <code>true</code> к основному контролю добавляется право «Просмотр» для применимых объектов. Константы из дополнительного контроля исключены. Для форм и команд уже был «Просмотр», для отчётов и обработок — «Использование».<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектов/Тесты_ПроверкаПравНаЧтениеОбъектов/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s2_03" data-kind="existing"><th scope="row"><span class="tid">S2_03</span><strong>Права на чтение с RLS</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Прав<wbr>На<wbr>Чтение<wbr>Объектов<wbr>RLS</code></span></th>
+<td data-label="Настройки">Заполните существующую секцию <code>Объекты<wbr>Метаданных</code> категориями и именами или масками. В поставляемых профилях она пуста. Выбор объектов по маскам уже поддерживался в 6.9.6.</td>
+<td data-label="При запуске">Даже при <code>Используется=true</code> пустой объект <code>{}</code> даёт пропуск. Неизвестная категория вызывает ошибку профиля. Исправлен обход коллекции задач.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s2_04" data-kind="existing"><th scope="row"><span class="tid">S2_04</span><strong>Интерактивное удаление</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Права<wbr>Интерактивного<wbr>Удаления</code></span></th>
+<td data-label="Настройки">У существующего параметра <code>Проверять<wbr>Основные<wbr>Роли</code> значение по умолчанию <code>true</code>. Начальное значение <code>Отбор<wbr>По<wbr>Префиксу=false</code> задано явно. При включении отбора задайте <code>Префикс</code>.</td>
+<td data-label="При запуске">При выключенном отборе префикс не сужает набор объектов. Отключение или пустой набор видны как пропуск.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаления/Тесты_ПроверкаПраваИнтерактивногоУдаления/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s2_05" data-kind="existing"><th scope="row"><span class="tid">S2_05</span><strong>Удаление помеченных объектов</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Права<wbr>Интерактивного<wbr>Удаления<wbr>Помеченных</code></span></th>
+<td data-label="Настройки">Существующий параметр <code>Проверять<wbr>Основные<wbr>Роли</code> по умолчанию равен <code>true</code>. Профиль БСП явно задаёт <code>false</code>.</td>
+<td data-label="При запуске">Со значением БСП проверка пропускает основные роли при оценке права интерактивного удаления помеченных. При пустой выборке в отчёте указана причина пропуска.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных/Тесты_ПроверкаПраваИнтерактивногоУдаленияПомеченных/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<h3 class="group-title" id="group-s3">S3. Правила доработки конфигурации</h3>
+<table class="matrix"><thead><tr><th scope="col">Проверка и ключ JSON</th>
+<th scope="col">Что меняется в профиле</th>
+<th scope="col">Что произойдёт при запуске</th>
+</tr>
+</thead>
+<tbody><tr id="s3_01" data-kind="existing"><th scope="row"><span class="tid">S3_01</span><strong>Сохранность объектов поставщика</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Объектов<wbr>Метаданных<wbr>Конфигурации<wbr>Поставщика</code></span></th>
+<td data-label="Настройки">Можно подключить общий <code>Конфигурация<wbr>Поставщика</code> через <code>configpath</code>. Прежний строковый путь внутри этой секции читается, когда общего ключа нет. Исправлена обработка исключений по виду и полному имени объекта.</td>
+<td data-label="При запуске">Исправлена сверка вложенных имён, в том числе шаблонов URL, признаков учёта и перерасчётов. Удаление или переименование сохранённого элемента даёт провал. Изменение длины строки при том же имени эта проверка пропустит.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика/Тесты_ПроверкаОбъектовМетаданныхКонфигурацииПоставщика/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_03" data-kind="existing"><th scope="row"><span class="tid">S3_03</span><strong>Префиксы новых объектов и реквизитов</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Префикса<wbr>ВНовых<wbr>Объектах<wbr>ИРеквизитах</code></span></th>
+<td data-label="Настройки">Для включённой проверки обязателен непустой <code>Префикс</code>. Добавлен массив <code>Префиксы<wbr>Расширений</code>. В коде он пуст, в примере БСП записано <code>["ИТК_<wbr>"]</code>. Поддерживаются общий снимок поставщика и прежний строковый путь.</td>
+<td data-label="При запуске">Из сравнения исключаются имена поставщика. Для нового имени принимается основной <code>Префикс</code> или любой явно допустимый префикс расширения.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах/Тесты_ПроверкаПрефиксаВНовыхОбъектахИРеквизитах/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_04" data-kind="existing"><th scope="row"><span class="tid">S3_04</span><strong>Префиксы свойств новых объектов</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Префикса<wbr>Свойств<wbr>Новых<wbr>Объектов</code></span></th>
+<td data-label="Настройки">Для включённой проверки обязателен непустой <code>Префикс</code>. Расширены маски в <code>Исключения<wbr>Из<wbr>Проверок</code>. Пример для всех реквизитов одной табличной части — <code>{"Документ":["Мой<wbr>Заказ.Табличная<wbr>Часть.Товары.*"]}</code>.</td>
+<td data-label="При запуске">Можно исключить ветвь объекта или табличной части. Прежнее исключение целого вида через <code>{"Документ":["*"]}</code> также работает.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов/Тесты_ПроверкаПрефиксаСвойствНовыхОбъектов/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_05" data-kind="existing"><th scope="row"><span class="tid">S3_05</span><strong>Синонимы объектов и свойств</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Синонима<wbr>Объектов<wbr>ИСвойств<wbr>СПрефиксом</code></span></th>
+<td data-label="Настройки">Для включённой проверки обязателен непустой <code>Префикс</code>. Добавлено <code>Искать<wbr>Префикс<wbr>ВСередине<wbr>Синонима=false</code>.</td>
+<td data-label="При запуске">Обычно технический префикс проверяется в начале синонима. При <code>true</code> и префиксе «Мой_» синоним «Заказ Мой_ клиента» тоже нарушает правило.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом/Тесты_ПроверкаСинонимаОбъектовИСвойствСПрефиксом/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_06" data-kind="existing"><th scope="row"><span class="tid">S3_06</span><strong>Пользовательские представления</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Пользовательских<wbr>Представлений<wbr>Объектов</code></span></th>
+<td data-label="Настройки">Добавлено <code>Требовать<wbr>Все<wbr>Представления=false</code>.</td>
+<td data-label="При запуске">Обычно достаточно представления объекта или списка. При <code>true</code> требуются оба, где они применимы. Для регистров накопления и подчинённых регистров сведений проверяется представление списка.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПользовательскихПредставленийОбъектов/Тесты_ПроверкаПользовательскихПредставленийОбъектов/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_07" data-kind="existing"><th scope="row"><span class="tid">S3_07</span><strong>Включение в подсистему</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Включения<wbr>Объектов<wbr>СПрефиксом<wbr>ВПодсистему</code></span></th>
+<td data-label="Настройки">Штатное поле <code>Подсистема</code> содержит короткое имя. Добавлен массив <code>Служебные<wbr>Подсистемы</code> с полными именами, по умолчанию <code>[]</code>.</td>
+<td data-label="При запуске">Достаточно вхождения в основную подсистему или в одну из перечисленных служебных, например <code>Подсистема.ADDPlus<wbr>S3_<wbr>Служебная</code>. Несуществующее указанное служебное имя вызывает ошибку.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему/Тесты_ПроверкаВключенияОбъектовСПрефиксомВПодсистему/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_08" data-kind="existing"><th scope="row"><span class="tid">S3_08</span><strong>Командный интерфейс</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Включения<wbr>Объектов<wbr>ВКомандный<wbr>Интерфейс</code></span></th>
+<td data-label="Настройки">Добавлено <code>Только<wbr>Командный<wbr>Интерфейс=false</code>.</td>
+<td data-label="При запуске">Обычно подходит вхождение в подсистему командного интерфейса или в служебную. При <code>true</code> объект, входящий только в служебную подсистему, нарушит правило.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс/Тесты_ПроверкаВключенияОбъектовВКомандныйИнтерфейс/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_10" data-kind="existing"><th scope="row"><span class="tid">S3_10</span><strong>Комментарий и ответственный</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Реквизитов<wbr>Документов<wbr>Комментарий<wbr>Ответственный</code></span></th>
+<td data-label="Настройки">Добавлено <code>Проверять<wbr>Стандартные<wbr>Типы=false</code>. Поля <code>Определяемый<wbr>Тип<wbr>Комментарий</code> и <code>Определяемый<wbr>Тип<wbr>Ответственный</code> сохраняют приоритет для своего реквизита.</td>
+<td data-label="При запуске">Наличие реквизитов проверяется отдельно. При <code>true</code> и без явных типов ожидаются строка неограниченной длины и <code>Справочник<wbr>Ссылка.Пользователи</code>. Несуществующий явно указанный определяемый тип даёт ошибку.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный/Тесты_ПроверкаРеквизитовДокументовКомментарийОтветственный/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_11" data-kind="existing"><th scope="row"><span class="tid">S3_11</span><strong>Привилегированный режим</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Привилегированного<wbr>Режима<wbr>Объектов</code></span></th>
+<td data-label="Настройки">Для этой проверки достаточно прежних <code>Префикс</code>, <code>Отбор<wbr>По<wbr>Префиксу</code> и <code>Исключения<wbr>Из<wbr>Проверок</code>.</td>
+<td data-label="При запуске">Правило для свойств привилегированного режима сохранено. Каждый экземпляр теста читает настройки текущего запуска. Отключение и пустой отбор получают статус пропуска.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПривилегированногоРежимаОбъектов/Тесты_ПроверкаПривилегированногоРежимаОбъектов/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_12" data-kind="existing"><th scope="row"><span class="tid">S3_12</span><strong>Регламентные задания</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Регламентных<wbr>Заданий</code></span></th>
+<td data-label="Настройки">Используйте прежний префикс, отбор и <code>Исключения<wbr>Из<wbr>Проверок</code>.</td>
+<td data-label="При запуске">Для выбранного задания ожидается <code>Использование=Ложь</code>. Исключённый или пустой набор больше не создаёт видимости пройденной проверки.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаРегламентныхЗаданий/Тесты_ПроверкаРегламентныхЗаданий/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_13" data-kind="existing"><th scope="row"><span class="tid">S3_13</span><strong>Основные формы отчётов</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Основных<wbr>Форм<wbr>Отчетов</code></span></th>
+<td data-label="Настройки">Используются <code>Форма<wbr>Отчета</code>, <code>Форма<wbr>Настроек</code>, <code>Форма<wbr>Варианта</code>. Непустое значение — короткое имя существующей общей формы.</td>
+<td data-label="При запуске">Даже при пустых ожидаемых именах требуются все три назначения. Сначала берётся назначение отчёта, затем соответствующее общее назначение конфигурации. Если общая форма с заданным именем отсутствует, возникает ошибка настройки.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаОсновныхФормОтчетов/Тесты_ПроверкаОсновныхФормОтчетов/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+<tr id="s3_14" data-kind="existing"><th scope="row"><span class="tid">S3_14</span><strong>Хранилище вариантов отчётов</strong><span class="k"><code>Тесты_<wbr>Проверка<wbr>Хранилища<wbr>Вариантов<wbr>Отчетов</code></span></th>
+<td data-label="Настройки">Добавлено <code>Проверять<wbr>Варианты<wbr>БСП=false</code>. Для базового контроля задайте реальное имя в <code>Хранилище<wbr>Вариантов<wbr>Отчетов</code>. Исключения указываются по имени метаданных в <code>Исключения<wbr>Из<wbr>Проверок.Отчет</code>.</td>
+<td data-label="При запуске">При пустом имени базовая проверка получает пропуск. При опечатке в имени хранилища теперь возникает ошибка настройки. При <code>true</code> добавляются проверки вариантов БСП, включая имена и описания. Недоступная необязательная возможность БСП даёт пропуск.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаХранилищаВариантовОтчетов/Тесты_ПроверкаХранилищаВариантовОтчетов/Forms/Форма/Ext/Form/Module.bsl">Исходник BSL</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="examples" class="chapter"><h2>Как изменить свой JSON</h2>
+<p class="lead">Каждый пример показывает только нужные секции. При переносе в свой профиль сохраните остальные настройки и подставьте имена метаданных вашей базы.</p>
+<h3>Проверять проведение только за полгода</h3>
+<div class="pair"><figure class="listing"><figcaption>6.9.6 · действующий smoke.json</figcaption>
+<pre><code class="language-json">{
+  "ПроведениеДокументов": {
+    "Используется": true,
+    "КоличествоДокументов": 3,
+    "ТолькоПроводим": false
+  }
+}</code></pre></figure>
+<figure class="listing"><figcaption>6.10.2 · включён отбор по дате</figcaption>
+<pre><code class="language-json">{
+  "ПроведениеДокументов": {
+    "Используется": true,
+    "КоличествоДокументов": 3,
+    "ТолькоПроводим": false,
+    "ТолькоЗаПоследниеПолгода": true
+  }
+}</code></pre></figure>
+</div>
+<p>Без нового ключа период этим правилом не ограничивается. После включения флага выборка берёт проведённые документы за период от даты сеанса минус шесть месяцев до даты сеанса включительно. Число документов и режим проверки движений задаются прежними полями.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/тесты_ПроведениеДокументов/тесты_ПроведениеДокументов/Ext/ObjectModule.bsl#L254-L269">Обе границы периода</a> · <a href="../../examples/add-plus/profiles/bsp-3.1.11.173/smoke.json">Настройки проведения в БСП</a></p>
+<h3>Задать объекты для проверки ограничений доступа (RLS)</h3>
+<div class="pair"><figure class="listing"><figcaption>Пустой отбор из профиля БСП · пропуск</figcaption>
+<pre><code class="language-json">{
+  "Тесты_ПроверкаПравНаЧтениеОбъектовRLS": {
+    "Используется": true,
+    "ОбъектыМетаданных": {}
+  }
+}</code></pre></figure>
+<figure class="listing"><figcaption>Пример своего отбора для RLS</figcaption>
+<pre><code class="language-json">{
+  "Тесты_ПроверкаПравНаЧтениеОбъектовRLS": {
+    "Используется": true,
+    "ОбъектыМетаданных": {
+      "Справочник": ["Контрагенты"],
+      "Документ": ["Заказ*"]
+    }
+  }
+}</code></pre></figure>
+</div>
+<p>Укажите категории в единственном числе и объекты, для которых в вашей конфигурации нужно проверить ограничения доступа к данным. В примере выбраны один справочник и документы с именами, которые начинаются с «Заказ». Значение <code>["*"]</code> выбирает всю поддерживаемую категорию. Сохраните свои исключения в той же секции. Если ничего не выбрано, ADD сообщает причину пропуска.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Forms/Форма/Ext/Form/Module.bsl#L113-L149">Категории и поиск по маске</a> · <a href="../../tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Тесты_ПроверкаПравНаЧтениеОбъектовRLS/Forms/Форма/Ext/Form/Module.bsl#L32-L66">Регистрация и пропуски</a></p>
+<h3>Включить правило из отдельного набора</h3>
+<div class="pair"><figure class="listing"><figcaption>smoke-add-plus.json · сортировка по убыванию</figcaption>
+<pre><code class="language-json">{
+  "Тесты_ПроверкаСортировкиОбъектов": {
+    "Используется": true,
+    "Направление": "Убыв",
+    "Исключения": ["Справочник.Валюты"]
+  }
+}</code></pre></figure>
+<figure class="listing"><figcaption>smoke-add-plus.json · форма объекта справочника</figcaption>
+<pre><code class="language-json">{
+  "Тесты_ПроверкаФормНовыхОбъектовПоШаблону": {
+    "Используется": true,
+    "Префикс": "ADDPlusS3_Форма",
+    "ШаблоныФорм": {
+      "Справочник": {
+        "ФормаОбъекта": "Справочник.ADDPlusS3_Шаблон.Форма.ФормаОбъекта"
+      }
+    },
+    "ПроверятьПодключаемыеКомандыБСП": false
+  }
+}</code></pre></figure>
+</div>
+<p>Первый фрагмент включает сортировку по убыванию во всех поддерживаемых коллекциях с исключением одного объекта, если он существует. Второй воспроизводит настройки регрессионного примера из PR. В своей базе замените префикс и имя шаблона, оставив только выбранные назначения. В этом примере форма без обязательного элемента шаблона даёт нарушение.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke-add-plus/Тесты_ПроверкаСортировкиОбъектов/Тесты_ПроверкаСортировкиОбъектов/Ext/ObjectModule.bsl#L37-L90">Настройки сортировки</a> · <a href="../../tests/add-plus-regression/ADDPlusS3/ADDPlusS3_Поведение/ADDPlusS3_Поведение/Forms/Форма/Ext/Form/Module.bsl#L198-L212">Настройка формы и ожидаемые результаты</a></p>
+<h3>Исключить одну роль и проверить право просмотра</h3>
+<figure class="listing"><figcaption>Две независимые секции smoke.json</figcaption>
+<pre><code class="language-json">{
+  "Тесты_ПроверкаСтандартныхРолей": {
+    "Используется": true,
+    "ИсключенияИзПроверок": {
+      "Роль": ["МояСлужебнаяРоль"]
+    }
+  },
+  "Тесты_ПроверкаПравНаЧтениеОбъектов": {
+    "Используется": true,
+    "ПроверятьПросмотр": true
+  }
+}</code></pre></figure>
+<p>Подставьте имя роли своей конфигурации. В первой секции исключение относится к проверке стандартных ролей. Во второй ADD дополнительно проверит право «Просмотр» у применимых объектов. Основная проверка права «Чтение» по-прежнему выполняется.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/Тесты_ПроверкаСтандартныхРолей/Тесты_ПроверкаСтандартныхРолей/Forms/Форма/Ext/Form/Module.bsl">Проверка исключений ролей</a> · <a href="../../tests/smoke/Тесты_ПроверкаПравНаЧтениеОбъектов/Тесты_ПроверкаПравНаЧтениеОбъектов/Forms/Форма/Ext/Form/Module.bsl">Проверка прав</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="snapshots" class="chapter"><h2>Как подготовить и подключить снимки поставщика</h2>
+<p class="lead">Эталон нужен для сверки объектов поставщика и префиксов новых объектов. Дополнительная проверка предопределённых элементов использует второй снимок.</p>
+<p>В чистой базе нужного релиза поставщика откройте <code>Выгрузка<wbr>Объектов<wbr>Метаданных<wbr>Конфигурации.epf</code> из <code>tools/add-plus</code>. Сохраните два файла в <code>releases</code> рядом с профилем. Затем в доработанной тестовой базе запустите самодиагностику дополнительного набора с обоими флагами.</p>
+<div class="pair"><figure class="listing"><figcaption>Профиль БСП с включённой самодиагностикой</figcaption>
+<pre><code class="language-json">{
+  "Информация": {
+    "ИмяКонфигурации": "БиблиотекаСтандартныхПодсистемДемо",
+    "Редакция": "3.1.11.173"
+  },
+  "КонфигурацияПоставщика": {
+    "configpath": "releases/Vendor.json"
+  },
+  "ПредопределенныеЭлементыПоставщика": {
+    "configpath": "releases/Vendor_predefined.json"
+  },
+  "Тесты_ПроверкаНастроекADDPlus": {
+    "Используется": true,
+    "ПроверятьКонфигурациюПоставщика": true,
+    "ПроверятьПредопределенныеЭлементыПоставщика": true
+  }
+}</code></pre></figure>
+<figure class="listing"><figcaption>releases/Vendor.json · сокращённый фрагмент</figcaption>
+<pre><code class="language-json">{
+  "КонфигурацияПоставщика": {
+    "ИмяКонфигурации": "БиблиотекаСтандартныхПодсистемДемо",
+    "Редакция": "3.1.11.173",
+    "Подсистемы": ["_ДемоАнкетирование", "_ДемоАнкетирование.Подсистемы.СозданиеАнкетИОпросов"]
+  }
+}</code></pre></figure>
+</div>
+<p>В профиле <code>Информация</code> задаёт ожидаемые имя конфигурации и редакцию. В каждом общем снимке <code>Имя<wbr>Конфигурации</code> и <code>Редакция</code> должны совпасть с метаданными проверяемой базы. Это проверяют и сами правила, которые используют общий снимок, даже при выключенной самодиагностике.</p>
+<p>У <code>Vendor.json</code> единственный внешний ключ <code>Конфигурация<wbr>Поставщика</code>. В <code>Vendor_<wbr>predefined.json</code> это <code>Предопределенные<wbr>Элементы<wbr>Поставщика</code>. Внутри второго файла допустимы <code>Справочники</code>, <code>Планы<wbr>Видов<wbr>Характеристик</code>, <code>Планы<wbr>Счетов</code> и <code>Планы<wbr>Видов<wbr>Расчета</code>. Нужна хотя бы одна распознаваемая коллекция. Массив может быть пустым. Второй корень <code>Информация</code> в файл снимка добавлять нельзя.</p>
+<p>Общий <code>Конфигурация<wbr>Поставщика</code> используется в S3_01 и S3_03. Если общего ключа нет, проверка читает строковый путь <code>Конфигурация<wbr>Поставщика</code> в своей секции. Снимки сохраняют имена и вложенность. По ним видно исчезновение объекта или реквизита. Изменение длины или типа у реквизита с прежним именем требует отдельной проверки.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../examples/add-plus/README.md">Формат снимков и порядок обновления</a> · <a href="../../tools/add-plus/README.md">Выгрузка эталона</a> · <a href="../../examples/add-plus/profiles/bsp-3.1.11.173/releases/Vendor.json">Полный Vendor.json</a> · <a href="../../examples/add-plus/profiles/bsp-3.1.11.173/releases/Vendor_predefined.json">Полный Vendor_predefined.json</a></p>
+<aside class="callout"><h3>Что происходит при неверном пути</h3>
+<p>Плагин разрешает все явно указанные <code>configpath</code> при чтении профиля. Поэтому сломанный путь может остановить запуск ещё до регистрации тестов, в том числе с выключенной самодиагностикой. При переносе готового профиля сохраните его подкаталог <code>releases</code> или исправьте ссылки.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../plugins/Настройки/Настройки/Forms/Форма/Ext/Form/Module.bsl#L340-L374">Обход и чтение подключений</a></p>
+</aside>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="framework" class="chapter"><h2>Изменения фреймворка xUnit и отчётов JUnit</h2>
+<h3>Как теперь читается файл настроек</h3>
+<p>В 6.10.2 файл параметров xUnit по-прежнему выбирается через <code>--xdd<wbr>Config</code>. Для обычного запуска подходит существующий профиль. Штатные примеры <code>tests/smoke/smoke.example.json</code> и <code>tools/JSON/x<wbr>Unit<wbr>Params.json</code> совпадают с версией 6.9.6. Изменилось чтение вложенных файлов и передача значений серверным тестам.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/smoke/smoke.example.json">Штатный пример smoke</a> · <a href="../../tools/JSON/xUnitParams.json">Общие параметры xUnit</a></p>
+<p><code>configpath</code> был и в 6.9.6. Теперь загрузчик обходит все соседние ветви, элементы массивов и вложенные подключения. Относительный путь отсчитывается от файла, в котором он написан. Допустимы <code>..</code>, абсолютный путь и <code>$workspace<wbr>Root</code>. Узел с <code>configpath</code> заменяется содержимым подключённого файла целиком.</p>
+<div class="pair"><figure class="listing"><figcaption>smoke.json · файл верхнего уровня</figcaption>
+<pre><code class="language-json">{
+  "ПроведениеДокументов": {
+    "configpath": "rules/posting.json"
+  }
+}</code></pre></figure>
+<figure class="listing"><figcaption>rules/posting.json · содержимое всей секции</figcaption>
+<pre><code class="language-json">{
+  "Используется": true,
+  "КоличествоДокументов": 3,
+  "ТолькоЗаПоследниеПолгода": true
+}</code></pre></figure>
+</div>
+<p>В таком примере ADD увидит три настройки проведения. Если <code>rules/posting.json</code> подключает ещё один файл, путь в нём отсчитывается от <code>rules</code>. Заданный по ошибке путь останавливает загрузку даже при выключенной проверке в соседней секции. Когда файл профиля вообще не выбран, ADD возвращает пустую структуру.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../xdd/Плагин-Настройки.MD#L53-L59">Вложенные файлы и серверное выполнение</a> · <a href="../../plugins/Настройки/Настройки/Forms/Форма/Ext/Form/Module.bsl#L340-L376">Обход объектов и массивов</a> · <a href="../../plugins/Настройки/Настройки/Forms/Форма/Ext/Form/Module.bsl#L410-L438">Диагностика с путём</a></p>
+<h3>Собственные xUnit-тесты и плагины</h3>
+<table class="compact"><thead><tr><th scope="col">Компонент</th>
+<th scope="col">Поведение в 6.10.2</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">Передача на сервер</th>
+<td data-label="Поведение в 6.10.2">В управляемом приложении клиент передаёт уже прочитанный профиль во временное хранилище своего запуска. Каждый новый серверный экземпляр видит те же значения. <code>Добавить<wbr>Настройку</code>, <code>Добавить<wbr>Настройки</code> и <code>Обновить</code> обновляют снимок. Ошибка обновления также доступна серверу. Две формы запуска с одинаковым именем файла изолированы.<p class="refs"><span aria-hidden="true">↗</span> <a href="../xdd/Плагин-Настройки.MD#L53-L59">Контракт обновления</a> · <a href="../../plugins/Настройки/Настройки/Ext/ObjectModule.bsl#L29-L48">Чтение на сервере</a></p>
+</td>
+</tr>
+<tr><th scope="row"><code>Настройки<wbr>Тестов()</code></th>
+<td data-label="Поведение в 6.10.2">В 6.9.6 метод брал кеш из общего хранилища. В 6.10.2 он возвращает снимок, привязанный к текущему запуску и пути файла, либо ошибку чтения. До первой передачи снимка метод возвращает пустую структуру.<p class="refs"><span aria-hidden="true">↗</span> <a href="https://github.com/vanessa-opensource/add/blob/2deeed6636dfbb84f42ae625fd40c8ab662bb64e/epf/xddTestRunner/xddTestRunner/Ext/ObjectModule.bsl#L702-L725">Реализация в 6.9.6</a> · <a href="../../epf/xddTestRunner/xddTestRunner/Ext/ObjectModule.bsl#L705-L726">Реализация в 6.10.2</a></p>
+</td>
+</tr>
+<tr><th scope="row">Регистрация xUnit</th>
+<td data-label="Поведение в 6.10.2">Поддерживаются <code>Заполнить<wbr>Набор<wbr>Тестов(Набор<wbr>Тестов, Контекст<wbr>Ядра)</code>, прежний вариант с одним аргументом и <code>Получить<wbr>Список<wbr>Тестов()</code>. Загрузчик различает ошибку сигнатуры и исключение внутри метода. Для передачи JSON добавлять параметр в свою обработку не требуется. Для пропуска с причиной подходит существующий <code>Контекст<wbr>Ядра.Пропустить<wbr>Тест</code>.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../plugins/ЗагрузчикФайла/ЗагрузчикФайла/Ext/ObjectModule.bsl#L122-L209">Регистрация и диагностика</a> · <a href="../../tests/smoke/тесты_ПроведениеДокументов/тесты_ПроведениеДокументов/Ext/ObjectModule.bsl#L18-L65">Пример штатной обработки</a></p>
+</td>
+</tr>
+<tr><th scope="row">Плагины и MXL</th>
+<td data-label="Поведение в 6.10.2">В обычном приложении при повторном обращении к уже инициализированному плагину ядро возвращает его экземпляр. При восстановлении счёта плана счетов из MXL сериализатор использует <code>Создать<wbr>Счет</code>.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../epf/xddTestRunner/xddTestRunner/Ext/ObjectModule.bsl#L93-L108">Повторное получение плагина</a> · <a href="../../plugins/СериализаторMXL/СериализаторMXL/Ext/ObjectModule.bsl#L1433-L1445">Восстановление счёта</a></p>
+</td>
+</tr>
+<tr><th scope="row">Защита от опасных действий в управляемой форме</th>
+<td data-label="Поведение в 6.10.2">Управляемая форма <code>xdd<wbr>Test<wbr>Runner</code> определяет поддержку защиты по версии платформы. Раньше на <code>8.3.27.1786</code> раннер возвращал <code>Ложь</code>, поскольку номер сборки 1786 меньше 2033. Теперь он учитывает старшинство компонентов версии. Для платформы <code>8.3.27.1786</code> при пороге <code>8.3.9.2033</code> результат — <code>Истина</code>. Чтобы получить исправление, используйте <code>xdd<wbr>Test<wbr>Runner.epf</code> из 6.10.2 с вашим текущим профилем.
+<p>На офисной платформе 8.3.27.1786 до исправления прошли 11 из 12 отдельных регрессионных проверок, после исправления — 12 из 12.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../epf/xddTestRunner/xddTestRunner/Forms/УправляемаяФорма/Ext/Form/Module.bsl#L2958-L2962">Определение поддержки защиты</a> · <a href="../../epf/xddTestRunner/xddTestRunner/Forms/УправляемаяФорма/Ext/Form/Module.bsl#L2813-L2830">Сравнение версий</a> · <a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Изменения относительно 6.9.6</a></p></td>
+</tr>
+<tr><th scope="row">Завершение клиента тестирования в Linux</th>
+<td data-label="Поведение в 6.10.2">Плагин <code>Тест<wbr>Клиенты</code> останавливает тонкий клиент с ключом <code>/TESTCLIENT</code> на указанном порту и ждёт завершения команды. Менеджер тестирования и клиенты на других портах продолжают работать.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../plugins/ТестКлиенты/ТестКлиенты/Forms/Форма/Ext/Form/Module.bsl#L281-L291">Завершение по порту</a></p></td>
+</tr>
+<tr><th scope="row">BDD</th>
+<td data-label="Поведение в 6.10.2"><code>bdd<wbr>Runner</code> сообщает версию <code>6.10.2</code>. Для запуска BDD внутри 1С используется <code>vrunner vanessa</code>. Внешние сценарии OneScript в <code>features/1bdd</code> теперь передают профиль через <code>--settings</code> и проверяют в том числе пустой набор xUnit. <a href="#one-bdd">Команды для 1bdd</a>.<p class="refs"><span aria-hidden="true">↗</span> <a href="../../epf/bddRunner/bddRunner/Ext/ObjectModule.bsl#L11-L21">Версия BDD-раннера</a> · <a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Сравнение с 6.9.6</a></p>
+</td>
+</tr>
+</tbody>
+</table>
+<h3>Два существующих поля с уточнённым поведением</h3>
+<div class="pair"><figure class="listing"><figcaption>Охватить A.B и всех потомков</figcaption>
+<pre><code class="language-json">{
+  "SmokeCommonModules": {
+    "Subsystems": ["A.B", "A.B.*"]
+  }
+}</code></pre></figure>
+<figure class="listing"><figcaption>Сократить стек по фрагменту имени</figcaption>
+<pre><code class="language-json">{
+  "ПоказПолногоСтекаВызововВОшибках": {
+    "Показывать": false,
+    "ИсключаемыеСтрокиСтекаВызовов": ["ВнешняяОбработка.xddTestRunner."]
+  }
+}</code></pre></figure>
+</div>
+<p>В первом примере <code>A.B</code> выбирает модули самой подсистемы, <code>A.B.*</code> проходит всех её потомков. Если общий модуль встречается в нескольких выбранных подсистемах, тест выполнится для него один раз. В управляемом и обычном приложении действует один порядок выбора. Во втором примере ADD сохраняет первые две строки сообщения, затем ищет указанный фрагмент. Первую совпавшую строку и всё ниже неё ADD убирает из вывода. Строка без звёздочек ищется как подстрока, явные маски со звёздочками также поддерживаются.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/fixtures/SmokeNestedSubsystems/README.md#L9-L30">Проверяемые варианты путей</a> · <a href="../../tests/smoke/Tests_SmokeCommonModules/Tests_SmokeCommonModules/Forms/Form/Ext/Form/Module.bsl">Выбор модулей</a> · <a href="../../plugins/СтроковыеУтилиты/СтроковыеУтилиты/Forms/Форма/Ext/Form/Module.bsl#L1196-L1236">Применение масок и подстрок</a> · <a href="https://github.com/vanessa-opensource/add/blob/2deeed6636dfbb84f42ae625fd40c8ab662bb64e/tools/JSON/xUnitParams.json">Исходные общие настройки 6.9.6</a></p>
+<h3>Пакетный запуск и отчёт JUnit</h3>
+<p>Синхронный пакетный запуск в тонком клиенте передаёт в исполнение выбранный пользователем режим потокового отчёта. В потоковом JUnit исправлены атрибуты для единичного результата. Например, одна выключенная проверка теперь даёт <code>skipped="1"</code> и <code>errors="0"</code>.</p>
+<table class="compact"><thead><tr><th scope="col">Результат в JUnit</th>
+<th scope="col">Как его прочитать</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row"><code>skipped</code></th>
+<td data-label="Как его прочитать"><code>Не<wbr>Реализован</code>. Примеры — правило выключено, нет выбранных объектов или недоступна необязательная возможность БСП. Причину сообщает проверка.</td>
+</tr>
+<tr><th scope="row"><code>failures</code></th>
+<td data-label="Как его прочитать"><code>Сломан</code>. Проверка выполнена и обнаружила нарушение, например имя нового объекта без допустимого префикса или обязательный элемент формы отсутствует.</td>
+</tr>
+<tr><th scope="row"><code>errors</code></th>
+<td data-label="Как его прочитать"><code>Неизвестная<wbr>Ошибка</code>. Примеры — неверный обязательный снимок или ошибочное имя выбранного шаблона. Ошибка чтения самого JSON может возникнуть до формирования JUnit.</td>
+</tr>
+</tbody>
+</table>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../epf/xddTestRunner/xddTestRunner/Forms/УправляемаяФорма/Ext/Form/Module.bsl#L1459-L1473">Потоковый отчёт в тонком клиенте</a> · <a href="../../plugins/ГенераторОтчетаJUnitXML/ГенераторОтчетаJUnitXML/Ext/ObjectModule.bsl#L126-L136">Счётчики для одного результата</a> · <a href="../../plugins/ГенераторОтчетаJUnitXML/ГенераторОтчетаJUnitXML/Ext/ObjectModule.bsl#L68-L94">Элементы результата</a></p>
+<h3 id="empty-set">Если обработка не зарегистрировала ни одного теста</h3>
+<p>Например, метод регистрации вернул пустой список. В пакетном режиме обычного и управляемого приложения раннер выводит «Не найдено загруженных тестов», записывает <code>0</code> в файл <code>--xdd<wbr>Exit<wbr>Code<wbr>Path</code> и завершает <code>vrunner xunit</code> с кодом <code>0</code>. До исправления в этом файле был <code>1</code>. Для пустого набора раннер пропускает экспорт итогового отчёта. Если выполненный серверный тест упал, код завершения по-прежнему <code>1</code>.</p>
+<figure class="listing"><figcaption>Пример пустого набора в модуле тестовой обработки</figcaption><pre><code class="language-bsl">Процедура ЗаполнитьНаборТестов(НаборТестов) Экспорт
+КонецПроцедуры</code></pre></figure>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../features/1bdd/Пустой%20набор%20xUnit-тестов.feature">Сценарий с пустым списком</a> · <a href="../../epf/xddTestRunner/xddTestRunner/Forms/УправляемаяФорма/Ext/Form/Module.bsl#L1463-L1477">Управляемая форма</a> · <a href="../../epf/xddTestRunner/xddTestRunner/Forms/Форма/Ext/Form/Module.bsl#L404-L418">Обычная форма</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="build" class="chapter"><h2>Поставка, сборка и тестовые базы</h2>
+<h3>Что получает пользователь пакета</h3>
+<p>Суффикс <code>-SNAPSHOT</code> относится к пакету. Базовый номер <code>6.10.2</code> возвращают <code>xdd<wbr>Test<wbr>Runner</code>, <code>bdd<wbr>Runner</code> и сериализатор MXL. Метаданные пяти тестовых конфигураций и пяти расширений обновлены до этой версии. В оба формата поставки, ZIP и OSPX, включено руководство по внутренним тестам <code>tests/readme.md</code>. В поставку добавлены пять EPF дополнительного набора, обработка выгрузки эталона, исходники этой обработки и примеры профилей со снимками. У перенесённых материалов сохранено указание авторства и лицензии MIT.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../packagedef#L175-L208">Версия и состав пакета</a> · <a href="../../ospx/settings.json">Каталоги сборки</a> · <a href="../../NOTICE.txt">Уведомления об авторстве</a></p>
+<h3>Если вы собираете ADD из исходников</h3>
+<p>После подготовки штатной сборочной базы с vanessa-runner 2.2.2 пакет собирается командой <code>opm build .</code>. Задача <code>cepf</code> передаёт выходной каталог без завершающего слеша, при копировании шаблонов и локалей сборка использует <code>--ibconnection</code>. Файл <code>Открыть<wbr>Test<wbr>Client.featurelegacy</code> включается в архив один раз. Полная сборка по списку <code>include</code> также собирает <code>fixtures/core</code> для тестов ядра. В <code>opm_<wbr>build</code> перечислены каталоги, нужные потребителю.</p>
+<figure class="listing"><figcaption>Выборочная сборка проверок и утилиты · vanessa-runner 2.2.2</figcaption>
+<pre><code class="language-sh">oscript tasks/cepf.os tests/smoke --buildFolderPath build
+oscript tasks/cepf.os tests/smoke-add-plus --buildFolderPath build
+oscript tasks/cepf.os tools/add-plus --buildFolderPath build</code></pre></figure>
+<p>Для отдельной сборки на 3.0.1 документированы <code>vrunner epf compile</code> и <code>vrunner test xunit</code>. Штатная упаковка проекта использует команды 2.2.2. Исходники расширений для собственных тестов находятся в <code>lib/cfe</code>. Их собирают и загружают в тестовую базу отдельно от пакета OSPX.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tasks/cepf.os#L72-L95">Обработка выходного каталога</a> · <a href="../../packagedef#L72-L83">Копирование шаблонов</a> · <a href="../add-plus-migration/runner-compatibility.md">Две версии vanessa-runner</a> · <a href="../../lib/cfe/README.md">Сборка тестовых расширений</a></p>
+<p>Для упаковки уже собранных файлов CI задаёт переменную окружения <code>ADD_<wbr>PREBUILT_<wbr>PACKAGE</code> с путём к подготовленному каталогу. При обычной сборке из исходников оставьте её незаданной. Для файловых систем с учётом регистра исправлены имена файлов в списке упаковки.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../packagedef#L86-L97">Выбор каталога для упаковки</a> · <a href="../../.github/package-1c-pilot.ps1#L39-L91">Сборка ZIP и OSPX в CI</a></p>
+<h3 id="hub-publish">Если вы выпускаете ADD через GitHub Actions</h3>
+<p>При локальной сборке <code>opm build .</code> берёт базовый номер из <code>packagedef</code>. Для промежуточной сборки задайте переменную окружения <code>ADD_<wbr>PACKAGE_<wbr>SNAPSHOT=true</code>. В CI нужное значение выбирается автоматически. При упаковке CI сверяет имена файлов ZIP и OSPX, имя и версию в <code>opm-metadata.xml</code> и наличие адреса репозитория.</p>
+<p>После push в <code>master</code> или <code>develop</code>, в том числе после слияния PR, GitHub Actions собирает ADD и запускает xUnit и дымовые тесты на Windows и Ubuntu. Параллельно Windows измеряет покрытие. Когда все проверки проходят, задание «Публикация OSPX в OneScript Hub» отправляет тот же OSPX, который собрала Ubuntu. Перед отправкой SNAPSHOT задание сверяет коммит с вершиной <code>develop</code> и пропускает устаревшую сборку.</p>
+<p>Для pull request из этого же репозитория в <code>feature/add-plus-smoke</code>, <code>master</code> или <code>develop</code> Windows собирает стабильную версию, Ubuntu — SNAPSHOT. Отчёты Allure сохраняются в артефактах. Публикация Allure на GitHub Pages привязана к ветке <code>ci/github-hosted-pilot</code>.</p>
+<p>По умолчанию выбран пул <code>default</code> на <code>https://hub.oscript.io</code>. Для корпоративного хаба задайте переменную репозитория <code>OSCRIPT_<wbr>HUB_<wbr>URL</code> и при необходимости укажите другой пул в <code>OSCRIPT_<wbr>HUB_<wbr>POOL</code>. В настройках доверенной публикации пакета <code>add</code> укажите репозиторий <code>vanessa-opensource/add</code>, файл <code>1c-pilot.yml</code> и две записи для веток <code>master</code> и <code>develop</code>. Эти параметры нужны сопровождающему пакета. Пользователь передаёт тестам свой обычный <code>smoke.json</code>.</p>
+<p>При ответе хаба HTTP 202 пакет ожидает модерации. При HTTP 409 повтор стабильной публикации считается успешным, только если хаб вернул ту же SHA-256 для доступной версии. Если нужно исправить уже опубликованный стабильный пакет, выпустите следующий номер.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../releaseCheck.md#L45-L51">Подключение публичного или корпоративного хаба</a> · <a href="../../.github/workflows/1c-pilot.yml#L80-L140">Проверки PR и публикация Allure</a> · <a href="../../.github/workflows/1c-pilot.yml#L205-L245">Условия запуска и отправка проверенного OSPX</a> · <a href="../../.github/workflows/1c-pilot.yml#L256-L277">Как CI проверяет ответ хаба</a></p>
+<h3>Собственные тесты и учебные базы ADD</h3>
+<p>При подготовке пустой тестовой базы <code>83xdd<wbr>No<wbr>Sync</code> с параметром <code>Admin<wbr>Create</code> первый администратор создаётся с выключенным предупреждением об опасных действиях. Благодаря этому пакетный прогон внешних обработок на этом стенде обходится без диалога подтверждения.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../lib/CF/83xddNoSync/CommonModules/ЗапускПриложенияВызовСервера/Ext/Module.bsl#L2-L27">Создание пользователя тестовой базы</a></p>
+<p>Добавлены проверки S1–S3, чтения и передачи настроек, выгрузки и потребления снимков, интеграции собранного пакета и выбора вложенных подсистем. В собственном xUnit-наборе ADD включены 15 ранее отключённых проверок. Уточнены ожидания при сравнении таблиц и ширины колонок эталонного табличного документа.</p>
+<p>В тестовой базе <code>83xdd</code> доступна обработка <code>xdd<wbr>Guid<wbr>Show</code> для просмотра идентификатора ссылки. Отдельный профиль <code>tools/JSON/x<wbr>Unit<wbr>Params-83xdd.json</code> задаёт параметры собственного прогона ADD на этой базе. В <code>83xdd<wbr>No<wbr>Sync</code> формы двух тестовых документов при открытии сбрасывают признак модифицированности, что убирает лишний запрос записи при проверке форм.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/add-plus-regression/ADDPlusIntegration/README.md">Интеграция</a> · <a href="../../tools/JSON/xUnitParams-83xdd.json">Профиль для 83xdd</a> · <a href="../../lib/CF/83xdd/DataProcessors/xddGuidShow/Forms/УправляемаяФорма/Ext/Form/Module.bsl">Просмотр идентификатора</a> · <a href="../../lib/CF/83xddNoSync/Documents/Документ1/Forms/ФормаДокумента/Ext/Form/Module.bsl">Форма тестового документа</a></p>
+<h3 id="thick">Как запустить шесть сценариев обычного приложения</h3>
+<p>В 6.9.6 эти пакетные сценарии выполнялись из <code>tests/xunit/Core</code>. В 6.10.2 их версии для толстого клиента перенесены в <code>tests/tests-thick</code>. Если ваш CI раньше собирал весь xUnit одной командой, добавьте отдельное задание на Windows с лицензированным толстым клиентом 1С и графическим сеансом. Соответствующие проверки для тонкого клиента остаются в <code>tests/xunit/Core</code> и входят в пилот.</p>
+<p>Шесть сценариев проверяют обычный пакетный запуск, формирование двух отчётов, ошибки в параметрах <code>xdd<wbr>Run</code> и <code>xdd<wbr>Report</code>, чтение одного файла настроек и чтение иерархии файлов. После подготовки локальной базы выполните обе команды из корня репозитория.</p>
+<figure class="listing"><figcaption>Сборка и запуск на толстом клиенте · Vanessa Runner</figcaption><pre><code class="language-sh">vrunner compileepf --settings tools/JSON/vrunner-thick-client.json
+vrunner xunit --settings tools/JSON/vrunner-thick-client.json</code></pre></figure>
+<p>Профиль собирает обработку в <code>build/tests-thick</code> и вызывает <code>1cv8</code> в режиме обычного приложения на базе <code>build/ibservicexdd</code> под пользователем <code>Admin</code>. Результаты ищите в <code>build/junit-tdd-ordinaryapp/junit-batch.xml</code> и <code>build/allure-tdd-ordinaryapp</code>, код завершения — в <code>build/xdd-thick-exit-code.txt</code>.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/readme.md">Подготовка базы и запуск</a> · <a href="../../tools/JSON/vrunner-thick-client.json">Профиль толстого клиента</a> · <a href="../../tests/tests-thick/Тесты_ЗапускВПакетномРежимеТолстыйКлиент/Тесты_ЗапускВПакетномРежимеТолстыйКлиент/Ext/ObjectModule.bsl#L19-L24">Список шести сценариев</a></p>
+<h3 id="one-bdd">Как запустить сценарии OneScript через 1bdd</h3>
+<p>Четыре файла в <code>features/1bdd</code> проверяют командный интерфейс, открытие форм, запуск xUnit из командной строки и пустой набор. Установите <code>1bdd</code> командой <code>opm install 1bdd</code>. Для дымовых сценариев подготовьте базу <code>build/ibservicexdd</code> и обработки <code>tests/smoke</code>. Установите пакет <code>add</code> проверяемой версии, из которого Vanessa Runner берёт <code>xdd<wbr>Test<wbr>Runner.epf</code>. Выберите нужную команду и выполните её из корня репозитория.</p>
+<figure class="listing"><figcaption>Весь набор с отчётом JUnit</figcaption><pre><code class="language-sh">1bdd exec features/1bdd -junit-out "$PWD/build/1bdd.xml"</code></pre></figure>
+<figure class="listing"><figcaption>Один feature-файл</figcaption><pre><code class="language-sh">1bdd exec "features/1bdd/Запуск тестов.feature"</code></pre></figure>
+<figure class="listing"><figcaption>Один сценарий по имени</figcaption><pre><code class="language-sh">1bdd exec "features/1bdd/Запуск тестов.feature" -name "Запуск тестирования xunit"</code></pre></figure>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../../tests/readme.md">Варианты запуска 1bdd и BDD внутри 1С</a> · <a href="#office">Результаты офисного прогона 1bdd</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="pilot" class="chapter"><h2>Пилот тонкого клиента на Windows и Ubuntu</h2>
+<p class="lead">1 декабря 2026 года тонкий клиент 1С <strong>8.3.27.2170</strong> выполнил наборы <code>tests/xunit</code> и <code>tests/smoke</code> на автономном сервере 1С. Два задания GitHub Actions шли параллельно. От старта сборки до публикации обоих отчётов Allure прошло <strong>12 мин 20 с</strong>.</p>
+<table class="compact"><thead><tr><th scope="col">Операционная система</th>
+<th scope="col">Всё задание</th>
+<th scope="col">Из них xUnit и smoke</th>
+<th scope="col">Результаты и файлы</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">Windows Server 2022</th>
+<td data-label="Всё задание">8 мин 22 с</td>
+<td data-label="Из них xUnit и smoke">5 мин 42 с</td>
+<td data-label="Результаты и файлы"><a href="https://vanessa-opensource.github.io/add/ci/46608997054/1/windows/">Allure для Windows</a></td>
+</tr>
+<tr><th scope="row">Ubuntu 24.04</th>
+<td data-label="Всё задание">11 мин 32 с</td>
+<td data-label="Из них xUnit и smoke">6 мин 44 с</td>
+<td data-label="Результаты и файлы"><a href="https://vanessa-opensource.github.io/add/ci/46608997054/1/ubuntu/">Allure для Ubuntu</a></td>
+</tr>
+</tbody>
+</table>
+<p>На <strong>каждой ОС</strong> прошли <strong>410 xUnit-тестов</strong> и <strong>139 дымовых тестов</strong>. В число 139 входят 65 проверок открытия форм. Ещё 20 дымовых тестов пропущены из-за настроек, отсутствия подходящих данных или необязательного модуля БСП. Провалов и ошибок в обоих наборах — 0.</p>
+<p>В исторической сборке 6.10.0 артефакт каждой ОС содержал <code>package/add-6.10.0.zip</code> и <code>package/add-6.10.0.ospx</code>, 180 файлов <code>.epf</code>, отчёты JUnit XML, результаты Allure и журналы. GitHub хранит эти артефакты семь дней. Статические отчёты Allure опубликованы отдельно по ссылкам в таблице.</p>
+<p>Пилот использует кэш обработок с неизменившимися исходниками. Для каждого набора CI сверяет код завершения и содержимое JUnit и Allure. Задание завершается ошибкой, если тест упал, отчёт пуст, все случаи пропущены или число результатов в двух форматах различается.</p>
+<p>В исходной приёмке прошли 416 xUnit-тестов. Разницу с 410 в пилоте составляют шесть сценариев обычного приложения, для которых теперь выделен отдельный профиль. <a href="#thick">Запуск на толстом клиенте</a>.</p>
+<p>Прогон выполнен на <code>a29233b</code> в ветке <code>ci/github-hosted-pilot</code>. После включения PR № 6 при подготовке выпуска дерево файлов на <code>34e9a85</code> совпадает с проверенным.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="https://vanessa-opensource.github.io/add/ci/46608997054/1/windows/">Эталонный Allure для Windows</a> · <a href="../../.github/report-1c-pilot.ps1">Проверка результатов CI</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="coverage" class="chapter"><h2>Построчное покрытие BSL</h2>
+<p class="lead">В отчёте видно, какие строки кода Vanessa-ADD выполнил каждый из наборов <code>tests/xunit</code> и <code>tests/smoke</code> и какие строки остались без попаданий. Покрытие собирает отдельное задание на тонком клиенте и автономном сервере 1С. Для обычного запуска подходит прежний <code>smoke.json</code>.</p>
+<table class="compact"><thead><tr><th scope="col">Площадка и версия 1С x64</th>
+<th scope="col">Строки xUnit</th>
+<th scope="col">Строки smoke</th>
+<th scope="col">Общие строки</th>
+<th scope="col">Покрыто из 68 662</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">Офис, Windows<br><code>8.3.27.1786</code></th>
+<td data-label="Строки xUnit">9 448</td>
+<td data-label="Строки smoke">8 665</td>
+<td data-label="Общие строки">3 669</td>
+<td data-label="Покрыто из 68 662"><strong>14 444 (21,04 %)</strong></td>
+</tr>
+<tr><th scope="row">GitHub Actions, Windows Server 2022<br><code>8.3.27.2170</code></th>
+<td data-label="Строки xUnit">9 457</td>
+<td data-label="Строки smoke">8 672</td>
+<td data-label="Общие строки">3 676</td>
+<td data-label="Покрыто из 68 662"><strong>14 453 (21,05 %)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Таблица показывает замеры PR № 7. В общий результат каждая строка входит один раз. Например, на офисном стенде два набора вместе выполнили 9 448 + 8 665 − 3 669 = 14 444 разные строки. В расчёт входят 266 BSL-модулей поставки, включая поставляемые дымовые проверки и модули без попаданий. В 217 модулях есть исполняемые строки.</p>
+<p>На каждой площадке прошли 410 xUnit-тестов и 139 дымовых, ещё 20 дымовых получили статус <code>skipped</code>. Ошибок — 0. Состав тестов, число повторений и статусы совпали с <a href="#pilot">пилотом на двух ОС</a>. Отдельное задание покрытия на Windows заняло <strong>19 мин 30 с</strong>. <a href="#package-check">Повторный замер при проверке пакетов 2 декабря</a>.</p>
+<p>В GitHub Actions выполнились девять дополнительных строк. Семь относятся к повторному подключению клиента тестирования, две — к перебору шаблонов словаря исключений при проверке орфографии.</p>
+
+<h3>Как найти строку в отчёте</h3>
+<p>В <code>coverage.md</code> и <code>coverage.html</code> видны вклад xUnit и дымового набора, число общих строк и покрытие каждого модуля. Для просмотра номеров строк скачайте HTML, откройте его в браузере и раскройте нужный файл в разделе «Номера строк по модулям». Там перечислены диапазоны выполненных строк и строк без попаданий.</p>
+<p>Например, в управляемой форме <code>xdd<wbr>Test<wbr>Runner</code> строка 42 обработчика <code>При<wbr>Создании<wbr>На<wbr>Сервере</code> выполнилась семь раз в xUnit и один раз в дымовых тестах. Клиентскую строку 66 в <code>При<wbr>Открытии</code> каждый набор выполнил по одному разу.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../coverage-ci/coverage.md">Офисный отчёт в Markdown</a> · <a href="../coverage-ci/coverage.html">Построчный HTML офисного замера</a> · <a href="../../epf/xddTestRunner/xddTestRunner/Forms/УправляемаяФорма/Ext/Form/Module.bsl#L40-L67">Строки примера в форме раннера</a></p>
+<h3>Как открыть покрытие в SonarQube и VS Code</h3>
+<p>Скачайте артефакт нужного прогона и откройте рабочую копию измеренной версии. В артефакте GitHub каталог <code>coverage-reports</code> содержит все четыре отчёта. Пути к BSL-файлам в XML и LCOV отсчитываются от корня репозитория.</p>
+<ul><li>Для <code>Sonar<wbr>Qube</code> скопируйте <code>sonar-coverage.xml</code> в корень проекта и передайте сканеру <code>-Dsonar.coverage<wbr>Report<wbr>Paths=sonar-coverage.xml</code>. В область анализа должны входить измеренные BSL-файлы. В офисном SonarQube с поддержкой BSL проверены номера и статусы всех 68 662 строк.</li>
+<li>Для <code>VS Code</code> скопируйте <code>lcov.info</code> в корень репозитория и откройте эту папку в редакторе. Выберите нужный <code>.bsl</code> и выполните команду <code>Coverage Gutters: Display Coverage</code>. На офисном стенде расширение прочитало данные всех 217 модулей с исполняемыми строками.</li></ul>
+<p>Чтобы повторить замер на своём стенде, используйте Windows, Git, Python 3.9 или новее и 1С 8.3.27 x64 с тонким клиентом, <code>ibcmd</code>, <code>ibsrv</code> и <code>dbgs</code>. В руководстве приведены команды для сборки и запуска обоих наборов. GitHub Actions хранит артефакт с отчётами, исходными замерами, JUnit и журналами 14 дней.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="../line-coverage-pilot.md#L78-L98">Повторить полный замер xUnit и smoke</a> · <a href="../line-coverage-pilot.md#L59-L65">Открыть отчёты в SonarQube и VS Code</a> · <a href="../../.github/workflows/line-coverage.yml">Задание покрытия в GitHub Actions</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+<section id="proof" class="chapter"><h2>Исходная приёмка и офисный прогон 1bdd</h2>
+<p>Исходная точка перехода — публичная версия ADD 6.9.6, на которую перенесены улучшения (<code>2deeed66</code>). Ветка PR начинается раньше, поэтому обычное сравнение GitHub с её базой показывает также историю предыдущих релизов. Сравнение с 6.9.6 охватывает исходники 6.10.2 при подготовке выпуска по коммит <code>a8f70111</code> включительно.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="https://github.com/vanessa-opensource/add/blob/2deeed6636dfbb84f42ae625fd40c8ab662bb64e/packagedef#L164">Версия 6.9.6</a> · <a href="../../packagedef#L175-L185">Версия 6.10.2</a> · <a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Полное сравнение от 6.9.6 до 6.10.2</a> · <a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Изменения относительно 6.9.6</a></p>
+<h3>Исходная приёмка переноса ADD Plus</h3>
+<table class="compact"><thead><tr><th scope="col">Набор</th>
+<th scope="col">Результат, зафиксированный при приёмке изменений</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">xUnit и обычный smoke</th>
+<td data-label="Результат, зафиксированный при приёмке изменений">416 пройденных xUnit-тестов. В smoke — 139 пройденных и 20 штатных пропусков. Оба процесса завершились с кодом 0.</td>
+</tr>
+<tr><th scope="row">Перенесённые проверки</th>
+<td data-label="Результат, зафиксированный при приёмке изменений">S1 — 26 пройденных и отдельно 3 проверки печати. S2 — все 13 имён прошли на подходящих базах, при отсутствии входных данных зафиксированы штатные пропуски. S3 — 37 пройденных.</td>
+</tr>
+<tr><th scope="row">Настройки и исполнение</th>
+<td data-label="Результат, зафиксированный при приёмке изменений">20 сценариев настроек и 3 сценария профилей. Отдельно приняты интеграционные наборы, самодиагностика, проверки GUI и 16 сценариев вложенных подсистем в двух режимах.</td>
+</tr>
+</tbody>
+</table>
+<p>Эти результаты относятся к приёмке кода переноса до изменения номера версии. В протоколе PR указан архив <code>add-6.9.6.ospx</code>. BDD-сценарии и отдельные проверки печати УПП оставались за рамками этой приёмки. Четыре готовых профиля привязаны к точным прикладным версиям. Совместимость с каждым прикладным релизом требует проверки на его базе.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Изменения относительно 6.9.6</a> · <a href="../../examples/add-plus/README.md">Охват прикладных релизов</a></p>
+<h3 id="office">Офисный прогон 1bdd с Vanessa Runner 2.6.1</h3>
+<p>В первом прогоне прошли 12 из 18 сценариев. Для проверок открытия форм обновили ожидаемые сообщения, сохранили отдельную проверку намеренного исключения и исключили из массовой проверки две специальные обработки. Сценарии стали явно передавать <code>--settings</code>. Временную базу для xUnit теперь создаёт <code>vrunner init-dev</code> со своим профилем.</p>
+<table class="compact"><thead><tr><th scope="col">Этап</th>
+<th scope="col">Сценарии</th>
+<th scope="col">Шаги</th>
+<th scope="col">Код завершения</th>
+</tr>
+</thead>
+<tbody><tr><th scope="row">После обновления сценариев</th>
+<td data-label="Сценарии">18 из 18</td>
+<td data-label="Шаги">166 из 166</td>
+<td data-label="Код завершения"><code>0</code></td>
+</tr>
+<tr><th scope="row">После исправления пустого набора xUnit</th>
+<td data-label="Сценарии">19 из 19</td>
+<td data-label="Шаги">180 из 180</td>
+<td data-label="Код завершения"><code>0</code></td>
+</tr>
+</tbody>
+</table>
+<p>На этапе с 18 сценариями прошли 6 из 6 сценариев командного интерфейса, 7 из 7 сценариев открытия форм и 5 из 5 сценариев xUnit. На месте собрали тестовые EPF, а для ADD и дымовых обработок использовали готовые сборки.</p>
+<p>Для следующего прогона <code>xdd<wbr>Test<wbr>Runner.epf</code> собрали на 1С <code>8.3.18.1289</code>. Добавленный девятнадцатый сценарий сверил сообщение о пустом наборе, файл статуса и код процесса. Пустой набор дополнительно проверили в обычном приложении.</p>
+<p class="refs"><span aria-hidden="true">↗</span> <a href="https://github.com/vanessa-opensource/add/compare/2deeed6636dfbb84f42ae625fd40c8ab662bb64e...feature/add-plus-6.10.2">Изменения относительно 6.9.6</a> · <a href="#one-bdd">Команды для повторного запуска</a></p>
+<p class="return"><a href="#toc">К содержанию ↑</a></p>
+</section>
+</main>
+<footer><a href="#toc">Вернуться к содержанию</a> &nbsp;·&nbsp; Vanessa-ADD 6.10.2</footer>
+</div>
+</body>
+</html>

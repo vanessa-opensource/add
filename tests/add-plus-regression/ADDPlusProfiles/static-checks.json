@@ -1,0 +1,224 @@
+{
+  "tool": "BSL Language Server 1.0.7",
+  "java": "OpenJDK 21.0.12.1+1",
+  "command": "java -Dspring.main.web-application-type=none -XX:ActiveProcessorCount=2 -jar bsl-language-server-1.0.7-exec.jar analyze -s <scoped sources> -c <bsl-config.json> -o <reportdir> -r json",
+  "configuration_sha256": "53508b071eea97b38e4ffbcd213d2681dff2d91ee4a75ebebf11518fe6445938",
+  "baseline": {
+    "files": 3,
+    "by_code": {
+      "CommentedCode": 1,
+      "ConsecutiveEmptyLines": 5,
+      "DeprecatedMessage": 1,
+      "DuplicateStringLiteral": 1,
+      "IncorrectLineBreak": 1,
+      "LatinAndCyrillicSymbolInWord": 1,
+      "LineLength": 8,
+      "MissingParameterDescription": 2,
+      "MissingSpace": 8,
+      "MissingVariablesDescription": 1,
+      "NestedFunctionInParameters": 1,
+      "SemicolonPresence": 2,
+      "Typo": 6,
+      "UnusedParameters": 2
+    },
+    "by_severity": {
+      "Hint": 20,
+      "Information": 16,
+      "Warning": 4
+    }
+  },
+  "current": {
+    "files": 4,
+    "by_code": {
+      "CommentedCode": 1,
+      "ConsecutiveEmptyLines": 5,
+      "DeprecatedMessage": 3,
+      "DeprecatedMethodCall": 1,
+      "DuplicateStringLiteral": 2,
+      "ExternalAppStarting": 2,
+      "IncorrectLineBreak": 1,
+      "LatinAndCyrillicSymbolInWord": 3,
+      "LineLength": 9,
+      "MagicNumber": 2,
+      "MissingParameterDescription": 2,
+      "MissingSpace": 7,
+      "MissingVariablesDescription": 5,
+      "NestedFunctionInParameters": 2,
+      "SemicolonPresence": 2,
+      "Typo": 7,
+      "UnusedParameters": 2,
+      "UsingExternalCodeTools": 1
+    },
+    "by_severity": {
+      "Hint": 20,
+      "Information": 30,
+      "Warning": 7
+    }
+  },
+  "classification": {
+    "helper": "Inherited style diagnostics retained. Platform-only messages produce DeprecatedMessage/NestedFunctionInParameters; no parse or required-parameter errors.",
+    "fixture": "File creation/external processing calls are intentional boundary operations in disposable runtime; naming/description/line-length are fixture style diagnostics.",
+    "packagedef": "Existing OneScript package hook unchanged except inclusion of helper sources/examples; redundant new copy command removed because Runner2.2.2 compileepf already copies profile JSON from opm_build.",
+    "limitation": "No platform syntax helper contexts installed on server; native 1C compilation remains mandatory."
+  },
+  "source_files": [
+    {
+      "path": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма/Ext/Form/Module.bsl",
+      "sha256": "15a015b6294001a068ec53675e922368b55df96568bdfd55dee74a26d5ec10cb"
+    },
+    {
+      "path": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Ext/ObjectModule.bsl",
+      "sha256": "950f3b3b1f912823a5e84960ababa031d793e7bcf3932cf8e51ccc632efa17bf"
+    },
+    {
+      "path": "tests/add-plus-regression/ADDPlusProfiles/Тесты_ADDPlusProfiles/Тесты_ADDPlusProfiles/Ext/ObjectModule.bsl",
+      "sha256": "5dfe364291e72684d9f9d3ebbda7fe614ff07fe0d8c8e333d6a9524db6d27e24"
+    },
+    {
+      "path": "packagedef",
+      "sha256": "5894700db8d41fa126ca7bb955371696fe5cb4266e42a922eed424709a62ac00"
+    }
+  ],
+  "xml_parsed": 4,
+  "runtime": "Source96d2 all3EPF compiled on8.3.23.1912. Root confirmed source4f9fed814eafd11b8eca8fb1b0ed890c48b1c43f exporter3passed and native configpath+selfcheck1passed; negative copies and helper roundtrip pending notebook. Discovery, package and final05/06 gates remain pending.",
+  "json_parsed": 28,
+  "contracts": {
+    "02": {
+      "sha": "c57b4d1b41be5aa4bf3a21436e06a8ffdbdd2942",
+      "metadata_xml_verified": 9,
+      "keys_verified": 9,
+      "accepted": true,
+      "runtime": "accepted/integrated by root;8.3.27.1786 green29/29 (primary26+printing3), reviews0; changed opening-forms EPF built/decompiled with managed BSL equality, other10 hash-proven reused; actual F11 declaration/generation tree remains mandatory shared gate06"
+    },
+    "03": {
+      "sha": "91ad15fa59342eb322c45dfb7208db100024ee4c",
+      "metadata_xml_verified": 6,
+      "keys_verified": 6,
+      "accepted": true,
+      "runtime": "accepted/integrated by root; fixture green23passed3skip, red11passed6failure6error3skip; reviews0; decompile7EPFx2/native5BSL equality; not real BSP/release certification"
+    },
+    "04": {
+      "sha": "c04ba438acfee0a256621096ae13cf002e059c43",
+      "metadata_xml_verified": 14,
+      "keys_verified": 14,
+      "accepted": true,
+      "runtime": "accepted/integrated by root; fixture green37passed, red23passed2failure12error0skip; reviews0; decompile15EPFx2/native12BSL equality; hierarchyP2 closed by code+6runtime cases; not real BSP/release certification"
+    }
+  },
+  "runner_source_inspection": {
+    "2.2.2": "cf6129a24ffe0ddd51db217660d6f0fe2a7dabcd",
+    "3.0.1": "90252979f06eb9b30dbfdb48c10f673a4c7f26d4",
+    "evidence": "doc/add-plus-migration/runner-compatibility.md",
+    "status": "pinned source inspection only; CLI/native package/runtime not executed on server"
+  },
+  "regression_isolation": {
+    "source_directory": "tests/add-plus-regression/ADDPlusProfiles",
+    "outside_jenkins_recursive_xunit": true,
+    "suite_bsl_sha256": "5dfe364291e72684d9f9d3ebbda7fe614ff07fe0d8c8e333d6a9524db6d27e24",
+    "suite_body_and_xml": "Suite XML, case registration, assertions and mandatory-setting errors preserved; exactly two JSON OpenFile encoding arguments changed from enum to UTF-8 string after96d2.",
+    "runtime": "Root confirmed isolated suite3passed and native consumption1passed at4f9fed814eafd11b8eca8fb1b0ed890c48b1c43f. General xunit discovery remains pending."
+  },
+  "metadata_compatibility": {
+    "evidence": "tests/add-plus-regression/ADDPlusProfiles/metadata-compatibility.json",
+    "all_three_helper_xml_versions": "2.16",
+    "all_payload_properties_preserved": true,
+    "previous_native_result": "8.3.23.1912 compile exit1: unknown format2.17; exporter/native consumption not run",
+    "new_native_result": "Root confirmed source96d2 all3EPF compile success on8.3.23.1912. Helper source unchanged in encoding follow-up; roundtrip remains pending."
+  },
+  "last_full_scope_source_sha": "96d2d48b5999e02109ea7bcc9df043aa9ea6e6fe",
+  "runtime_encoding_fix": {
+    "baseline_source_sha": "96d2d48b5999e02109ea7bcc9df043aa9ea6e6fe",
+    "scope": "tests/add-plus-regression/ADDPlusProfiles/Тесты_ADDPlusProfiles/Тесты_ADDPlusProfiles/Ext/ObjectModule.bsl",
+    "baseline": {
+      "files": 1,
+      "by_code": {
+        "DuplicateStringLiteral": 1,
+        "ExternalAppStarting": 2,
+        "LatinAndCyrillicSymbolInWord": 2,
+        "LineLength": 1,
+        "MagicNumber": 2,
+        "MissingVariablesDescription": 4,
+        "NestedFunctionInParameters": 1,
+        "Typo": 1,
+        "UsingExternalCodeTools": 1
+      },
+      "by_severity": {
+        "Hint": 1,
+        "Information": 11,
+        "Warning": 3
+      }
+    },
+    "current": {
+      "files": 1,
+      "by_code": {
+        "DuplicateStringLiteral": 1,
+        "ExternalAppStarting": 2,
+        "LatinAndCyrillicSymbolInWord": 2,
+        "LineLength": 1,
+        "MagicNumber": 2,
+        "MissingVariablesDescription": 4,
+        "NestedFunctionInParameters": 1,
+        "Typo": 1,
+        "UsingExternalCodeTools": 1
+      },
+      "by_severity": {
+        "Hint": 1,
+        "Information": 11,
+        "Warning": 3
+      }
+    },
+    "diagnostic_comparison": "Exact multiset of code/message/range/severity unchanged; zero added and zero removed. Helper2BSL and packagedef unchanged from last full scope.",
+    "added": 0,
+    "removed": 0,
+    "required_error_codes": 0,
+    "native_status": "Root confirmed source4f9fed814eafd11b8eca8fb1b0ed890c48b1c43f exporter3passed and native configpath+selfcheck1passed. Previous96d2 encoding failure fixed; negative copies and helper roundtrip remain pending."
+  },
+  "package_include_fix": {
+    "baseline_source_sha": "246eff56ddb6bf6e4464d1a19046ec5076c0794b",
+    "scope": "packagedef",
+    "baseline": {
+      "files": 1,
+      "by_code": {
+        "CommentedCode": 1,
+        "ConsecutiveEmptyLines": 4,
+        "IncorrectLineBreak": 1,
+        "LatinAndCyrillicSymbolInWord": 1,
+        "LineLength": 3,
+        "MissingParameterDescription": 2,
+        "MissingVariablesDescription": 1,
+        "Typo": 1,
+        "UnusedParameters": 2
+      },
+      "by_severity": {
+        "Hint": 6,
+        "Information": 6,
+        "Warning": 4
+      }
+    },
+    "current": {
+      "files": 1,
+      "by_code": {
+        "CommentedCode": 1,
+        "ConsecutiveEmptyLines": 4,
+        "IncorrectLineBreak": 1,
+        "LatinAndCyrillicSymbolInWord": 1,
+        "LineLength": 3,
+        "MissingParameterDescription": 2,
+        "MissingVariablesDescription": 1,
+        "Typo": 1,
+        "UnusedParameters": 2
+      },
+      "by_severity": {
+        "Hint": 6,
+        "Information": 6,
+        "Warning": 4
+      }
+    },
+    "added": 0,
+    "removed": 0,
+    "comparison": "Code/message/severity multiset unchanged; line shifts only. Error/ParseError/QueryParseError/MissedRequiredParameter0.",
+    "opm_source_sha": "cbe99c1f309852113130b557186544a5bb80a198",
+    "native_diagnosis": "Diagnostic replay: first duplicate tools/add-plus/README.md;23raw/staged overlaps already in partial ZIP, all paired SHA256 equal. Native helper staging exactly1EPF+README; raw processor2BSL/3XML all retained by narrower include.",
+    "native_limit": "Diagnostic-only replay/inventory proves duplicate source ownership, not fixed package acceptance. Full clean opm build and final ZIP/OSPX inventory pending root."
+  }
+}

@@ -7,7 +7,19 @@
 
 Контекст:
     Дано я подготовил репозиторий и рабочий каталог проекта
-    И я подготовил рабочую базу проекта "./build/ib" по умолчанию
+    И Я создаю файл "build/env.json" с текстом
+        """
+        {
+            "xunit": {
+                "--db-user": "",
+                "--db-pwd": ""
+            }
+        }
+        """
+    И Я очищаю параметры команды "vrunner" в контексте
+    Когда Я выполняю команду "vrunner" с параметрами "init-dev --src <КаталогПроекта>/tests/fixtures/cf --nocacheuse --ibconnection /F./build/ib --settings build/env.json"
+    И Код возврата команды "vrunner" равен 0
+    И файл "build/ib/1Cv8.1CD" существует
 
     И Я копирую каталог "xdd_test" из каталога "tests/fixtures" проекта в подкаталог "build" рабочего каталога
     И Я копирую каталог "feature" из каталога "tests/fixtures" проекта в подкаталог "build" рабочего каталога
@@ -19,14 +31,14 @@
 
     Дано файл "build/xdd_test.epf" не существует
     Дано Я очищаю параметры команды "vrunner" в контексте
-    Когда Я выполняю команду "vrunner" с параметрами " compileepf build/xdd_test build --language ru"
+    Когда Я выполняю команду "vrunner" с параметрами " compileepf build/xdd_test build --language ru --settings <КаталогПроекта>/env.json"
     И Я очищаю параметры команды "vrunner" в контексте
     Дано файл "build/xdd_test.epf" существует
 
     Когда Я добавляю параметр "xunit" для команды "vrunner"
     И Я добавляю параметр "build/xdd_test.epf" для команды "vrunner"
     И Я добавляю параметр "--ibconnection /Fbuild/ib" для команды "vrunner"
-    И Я добавляю параметр "--workspace ./build" для команды "vrunner"
+    И Я добавляю параметр "--settings build/env.json" для команды "vrunner"
     И Я добавляю параметр "--xddConfig build/xUnitParams.json" для команды "vrunner"
     И Я добавляю параметр "--xddExitCodePath ./build/xddExitCodePath.txt" для команды "vrunner"
     И Я добавляю параметр "--language ru" для команды "vrunner"
@@ -73,25 +85,15 @@
     """
     И файл "build/xdd_test.epf" не существует
     Дано Я очищаю параметры команды "vrunner" в контексте
-    Когда Я выполняю команду "vrunner" с параметрами "compileepf build/xdd_test build --language ru"
+    Когда Я выполняю команду "vrunner" с параметрами "compileepf build/xdd_test build --language ru --settings <КаталогПроекта>/env.json"
     И файл "build/xdd_test.epf" существует
     И Код возврата команды "vrunner" равен 0
     И Я очищаю параметры команды "vrunner" в контексте
 
-    Когда Я создаю файл "build/env.json" с текстом
-        """
-        {
-        "default": {
-            "--v8version": "8.3.10"
-        }
-        }
-        """
-            # "--additional": " /DisplayAllFunctions /Lru /iTaxi /TESTMANAGER /Debug /DebuggerURL tcp://localhost:1560",
-
     Когда Я добавляю параметр "xunit" для команды "vrunner"
     И Я добавляю параметр "build/xdd_test.epf" для команды "vrunner"
     И Я добавляю параметр "--ibconnection /Fbuild/ib" для команды "vrunner"
-    И Я добавляю параметр "--workspace ./build" для команды "vrunner"
+    И Я добавляю параметр "--settings build/env.json" для команды "vrunner"
     И Я добавляю параметр "--xddConfig build/xUnitParams.json" для команды "vrunner"
     И Я добавляю параметр "--xddExitCodePath ./build/xddExitCodePath.txt" для команды "vrunner"
     И Я добавляю параметр "--language ru" для команды "vrunner"
@@ -135,7 +137,7 @@
     """
     И файл "build/xdd_test.epf" не существует
     Дано Я очищаю параметры команды "vrunner" в контексте
-    Когда Я выполняю команду "vrunner" с параметрами "compileepf build/xdd_test build --language ru"
+    Когда Я выполняю команду "vrunner" с параметрами "compileepf build/xdd_test build --language ru --settings <КаталогПроекта>/env.json"
     И файл "build/xdd_test.epf" существует
     И Код возврата команды "vrunner" равен 0
     И Я очищаю параметры команды "vrunner" в контексте
@@ -143,7 +145,7 @@
     Когда Я добавляю параметр "xunit" для команды "vrunner"
     И Я добавляю параметр "build/xdd_test.epf" для команды "vrunner"
     И Я добавляю параметр "--ibconnection /Fbuild/ib" для команды "vrunner"
-    И Я добавляю параметр "--workspace ./build" для команды "vrunner"
+    И Я добавляю параметр "--settings build/env.json" для команды "vrunner"
     И Я добавляю параметр "--xddConfig build/xUnitParams.json" для команды "vrunner"
     И Я добавляю параметр "--xddExitCodePath ./build/xddExitCodePath.txt" для команды "vrunner"
     И Я добавляю параметр "--language ru" для команды "vrunner"
@@ -181,9 +183,9 @@
         КонецПроцедуры
     """
 
-    И файл "fixture/Тест1.epf" не существует
+    И файл "build/Тест1.epf" не существует
     Дано Я очищаю параметры команды "vrunner" в контексте
-    Когда Я выполняю команду "vrunner" с параметрами "compileepf  build/fixture build --language ru"
+    Когда Я выполняю команду "vrunner" с параметрами "compileepf  build/fixture build --language ru --settings <КаталогПроекта>/env.json"
     И файл "build/Тест1.epf" существует
     И Код возврата команды "vrunner" равен 0
     И Я очищаю параметры команды "vrunner" в контексте
@@ -191,7 +193,7 @@
     Когда Я добавляю параметр "xunit" для команды "vrunner"
     И Я добавляю параметр "build/Тест1.epf" для команды "vrunner"
     И Я добавляю параметр "--ibconnection /Fbuild/ib" для команды "vrunner"
-    И Я добавляю параметр "--workspace ./build" для команды "vrunner"
+    И Я добавляю параметр "--settings build/env.json" для команды "vrunner"
     И Я добавляю параметр "--pathxunit build/Тест1.epf" для команды "vrunner"
     И Я добавляю параметр "--xddConfig build/xUnitParams.json" для команды "vrunner"
     И Я добавляю параметр "--xddExitCodePath ./build/xddExitCodePath.txt" для команды "vrunner"
@@ -236,7 +238,7 @@
     """
     И файл "build/xdd_test.epf" не существует
     Дано Я очищаю параметры команды "vrunner" в контексте
-    Когда Я выполняю команду "vrunner" с параметрами "compileepf build/xdd_test build --language ru"
+    Когда Я выполняю команду "vrunner" с параметрами "compileepf build/xdd_test build --language ru --settings <КаталогПроекта>/env.json"
     И файл "build/xdd_test.epf" существует
     И Код возврата команды "vrunner" равен 0
     И Я очищаю параметры команды "vrunner" в контексте
@@ -244,7 +246,7 @@
     Когда Я добавляю параметр "xunit" для команды "vrunner"
     И Я добавляю параметр "build/xdd_test.epf" для команды "vrunner"
     И Я добавляю параметр "--ibconnection /Fbuild/ib" для команды "vrunner"
-    И Я добавляю параметр "--workspace ./build" для команды "vrunner"
+    И Я добавляю параметр "--settings build/env.json" для команды "vrunner"
     И Я добавляю параметр "--xddConfig build/xUnitParams.json" для команды "vrunner"
     И Я добавляю параметр "--xddExitCodePath ./build/xddExitCodePath.txt" для команды "vrunner"
     И Я добавляю параметр "--language ru" для команды "vrunner"
