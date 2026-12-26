@@ -25,6 +25,7 @@
 		</Properties>
 		<ChildObjects>
 			<Form>Форма</Form>
+			<Form>ОкноПроверки</Form>
 		</ChildObjects>
 	</ExternalDataProcessor>
 </MetaDataObject>
