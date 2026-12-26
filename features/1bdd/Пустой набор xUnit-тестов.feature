@@ -31,3 +31,9 @@
     Тогда Файл "build/log-xunit.txt" содержит "Не найдено загруженных тестов"
     И Файл "build/xddExitCodePath.txt" содержит "0"
     И Код возврата команды "vrunner" равен 0
+
+    Когда Я выполняю команду "vrunner" с параметрами "xunit build/xdd_test.epf --ibconnection /Fbuild/ib --settings build/env.json --xddConfig build/xUnitParams.json --xddExitCodePath build/junit-exit.txt --reportsxunit ГенераторОтчетаJUnitXML{build/junit.xml} --language ru"
+    Тогда Код возврата команды "vrunner" равен 0
+    И Файл "build/junit-exit.txt" содержит "0"
+    И Файл "build/junit.xml" содержит "<skipped"
+    И Файл "build/junit.xml" содержит "0 тестов"

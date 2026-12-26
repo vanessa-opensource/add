@@ -57,8 +57,17 @@ function Invoke-TestSuite {
     New-Item -ItemType Directory -Force -Path $junitPath, $allurePath | Out-Null
 
     $logPath = Join-Path $logsPath "$Suite-tests.log"
-    $profile = if ($Suite -eq 'smoke') { 'xUnitParams-83xdd.json' } else { 'xUnitParams.json' }
+    $profile = if ($Suite -eq 'xunit') { 'xUnitParams.json' } else { 'xUnitParams-83xdd.json' }
     $config = Get-Content -LiteralPath "tools/JSON/$profile" -Raw | ConvertFrom-Json -AsHashtable
+    $loader = 'ЗагрузчикКаталога'
+    if ($Suite -eq 'empty') {
+        $loader = 'ЗагрузчикФайла'
+        $test = 'Тесты_ПроверкаУстаревшихТиповДанных'
+        $suitePath = Join-Path $root "tests/smoke/$test.epf"
+        $config[$test]['Используется'] = $true
+        $config[$test]['ОтборПоПрефиксу'] = $true
+        $config[$test]['Префикс'] = 'ADD_НетТакихОбъектов_'
+    }
     $config['ИмяФайлаЛогВыполненияСценариев'] = $logPath
     $configPath = Join-Path $env:RUNNER_TEMP "add-$Suite-config.json"
     $config | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $configPath
@@ -71,17 +80,38 @@ function Invoke-TestSuite {
         "workspaceRoot $pathQuote$root$pathQuote"
         "xddConfig $pathQuote$configPath$pathQuote"
         'xddTestClient ::47001'
-        "xddRun ЗагрузчикКаталога $pathQuote$suitePath$pathQuote"
+        "xddRun $loader $pathQuote$suitePath$pathQuote"
         "xddReport ГенераторОтчетаJUnitXML $pathQuote$junitReport$pathQuote"
         "xddReport ГенераторОтчетаAllureXMLВерсия2 $pathQuote$allurePath$pathQuote"
         "xddExitCodePath ГенерацияКодаВозврата $pathQuote$exitCodePath$pathQuote"
         'xddShutdown'
     ) -join ';'
 
-    Write-Host "Тесты tests/$Suite. Профиль $profile."
+    Write-Host "Тесты $suitePath. Профиль $profile."
     $options = @('/NAdmin', '/TestManager', '/DisplayAllFunctions', '/iTaxi',
         '/Execute', (Join-Path $root 'xddTestRunner.epf'))
     Invoke-ThinClient -Name $Suite -Parameters "$parameters;" -Options $options -TimeoutSeconds 420
+
+    if ($Suite -eq 'empty') {
+        if ([IO.File]::ReadAllText($exitCodePath).Trim() -ne '0') {
+            throw 'Пустой набор xUnit должен завершаться с кодом 0.'
+        }
+        $xmlFiles = @(Get-ChildItem -LiteralPath $junitPath -Filter '*.xml' -File)
+        if ($xmlFiles.Count -ne 1) { throw "Для пустого набора в JUnit ожидается один файл, получено $($xmlFiles.Count)." }
+        $junit = [xml]::new()
+        $junit.Load($junitReport)
+        $summary = $junit.SelectSingleNode('/testsuites[@tests="1" and @skipped="1" and @errors="0" and @failures="0"]')
+        $skip = $junit.SelectSingleNode('//testcase[@status="skipped"]/skipped[contains(@message, "0 тестов")]')
+        if (-not $summary -or $junit.SelectNodes('//testcase').Count -ne 1 -or -not $skip) {
+            throw 'Для пустого набора в JUnit ожидается один пропуск с причиной «0 тестов».'
+        }
+        $files = @(Get-ChildItem -LiteralPath $allurePath -Filter '*-result.json' -File)
+        if ($files.Count -ne 1) { throw "Для пустого набора в Allure ожидается один результат, получено $($files.Count)." }
+        $result = Get-Content -LiteralPath $files[0].FullName -Raw | ConvertFrom-Json
+        if ($result.status -ne 'skipped' -or $result.statusDetails.message -notlike '*0 тестов*') {
+            throw 'Для пустого набора в Allure ожидается пропуск с причиной «0 тестов».'
+        }
+    }
 }
 
 # Настройка действует в новой виртуальной машине runner, где запускаются обработки репозитория.
@@ -132,7 +162,7 @@ try {
 
     Invoke-ThinClient -Name 'admin' -Parameters 'AdminCreate' -TimeoutSeconds 60
     $failedSuites = @()
-    foreach ($suite in 'xunit', 'smoke') {
+    foreach ($suite in 'xunit', 'smoke', 'empty') {
         try {
             Invoke-TestSuite $suite
         } catch {
