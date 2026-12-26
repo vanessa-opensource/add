@@ -79,7 +79,7 @@ function Invoke-TestSuite {
     $parameters = @(
         "workspaceRoot $pathQuote$root$pathQuote"
         "xddConfig $pathQuote$configPath$pathQuote"
-        'xddTestClient ::47001'
+        if ($Suite -ne 'empty') { 'xddTestClient ::47001' }
         "xddRun $loader $pathQuote$suitePath$pathQuote"
         "xddReport ГенераторОтчетаJUnitXML $pathQuote$junitReport$pathQuote"
         "xddReport ГенераторОтчетаAllureXMLВерсия2 $pathQuote$allurePath$pathQuote"
