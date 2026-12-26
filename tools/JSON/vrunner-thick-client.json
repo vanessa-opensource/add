@@ -1,0 +1,25 @@
+{
+    "$schema": "https://raw.githubusercontent.com/vanessa-opensource/vanessa-runner/v2.6.1/vanessa-runner-schema.json",
+    "default": {
+        "--workspace": ".",
+        "--v8version": "8.3.27.2170",
+        "--locale": "ru",
+        "--language": "ru"
+    },
+    "compileepf": {
+        "--ibconnection": "/F./build/ibservice",
+        "inputPath": "./tests/tests-thick",
+        "outputPath": "./build/tests-thick"
+    },
+    "xunit": {
+        "--ibconnection": "/F./build/ibservicexdd",
+        "--db-user": "Admin",
+        "--db-pwd": "",
+        "--ordinaryapp": "1",
+        "--additional": "/DisplayAllFunctions /Lru",
+        "testsPath": "./build/tests-thick",
+        "--pathxunit": "./xddTestRunner.epf",
+        "--reportsxunit": "ГенераторОтчетаJUnitXML{build/junit-tdd-ordinaryapp/junit-batch.xml};ГенераторОтчетаAllureXMLВерсия2{build/allure-tdd-ordinaryapp/allure.xml}",
+        "--xddExitCodePath": "./build/xdd-thick-exit-code.txt"
+    }
+}

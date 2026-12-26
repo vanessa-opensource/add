@@ -43,3 +43,10 @@ testing framework for 1C, which can be obtained at:
     * license/LICENSE.xunitfor1c.txt (Apache License 2.0)
   * HOMEPAGE:
     * https://github.com/xDrivenDevelopment/xUnitFor1C
+
+Улучшения дымового тестирования и утилита выгрузки снимков поставщика
+адаптированы из add_plus Виталия Подымникова (Vitaliy Podymnikov),
+https://github.com/Arcius7012/add_plus, main 994e44ea0ae2685d035ce12d9e5beb2487a7a6c6.
+Copyright (c) 2025 Vitaliy Podymnikov. MIT: licenses/add-plus-MIT.txt.
+Происхождение смешанное: инфраструктура донора из ADD 6.8.0, большинство
+дымовых исходников из 6.9.5; современный baseline ADD сохранён.

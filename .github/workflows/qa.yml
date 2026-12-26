@@ -1,0 +1,73 @@
+# MIT License
+# Copyright (C) 2020 Tymko Oleg <olegtymko@yandex.ru> and contributors
+# All rights reserved.
+
+name: Контроль качества
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: Номер PR в этом репозитории
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  task:
+    if: github.repository == 'vanessa-opensource/add'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Определение ревизии и параметров PR
+        if: github.event_name != 'push'
+        id: pr
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pull_request }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" | jq -e --arg repo "$GITHUB_REPOSITORY" '
+              if .head.repo.full_name == $repo then . else error("Для ручного запуска выберите PR из этого репозитория") end')
+          else
+            pr=$(jq '.pull_request' "$GITHUB_EVENT_PATH")
+          fi
+          jq -r '
+            "sha=\(.head.sha)",
+            ("args=" + ([
+              "-Dsonar.pullrequest.key=\(.number)",
+              "-Dsonar.pullrequest.branch=\(.head.ref)",
+              "-Dsonar.pullrequest.base=\(.base.ref)",
+              "-Dsonar.scm.revision=\(.head.sha)"
+            ] | join(" ")))
+          ' <<< "$pr" >> "$GITHUB_OUTPUT"
+
+      - name: Актуализация
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pr.outputs.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Извлечение версии пакета
+        id: package
+        shell: bash
+        run: |
+          version=$(sed -nE 's/^ВерсияПакета = "([^"]+)";.*/\1/p' packagedef)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Анализ в SonarQube
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONARQUBE_HOST }}
+          SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.projectKey=vanessa-add
+            -Dsonar.projectVersion=${{ steps.package.outputs.version }}
+            ${{ steps.pr.outputs.args || format('-Dsonar.branch.name={0}', github.ref_name) }}

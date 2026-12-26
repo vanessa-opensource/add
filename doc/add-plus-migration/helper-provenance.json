@@ -1,0 +1,49 @@
+{
+  "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+  "license": "licenses/add-plus-MIT.txt",
+  "source_files": [
+    {
+      "source": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации.xml",
+      "donor_source": "src/smoke_tests/tools/ВыгрузкаОбъектовМетаданныхКонфигурации.xml",
+      "donor_blob": "3816c53a88cb1772997c2f462291915abaf951a0",
+      "donor_sha256": "9b9644caf7fe14835f08ade5552d3d0141e5c0e732815f793ccbdce25c805a91",
+      "sha256": "c7fdc36abe7ddd3d98fa17f15536729b421fd9e2a736529f6336858c1dffcb52",
+      "adaptation": "serialization format2.17→2.16 for1C8.3.23; complete XML payload/UUID/form properties preserved"
+    },
+    {
+      "source": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма.xml",
+      "donor_source": "src/smoke_tests/tools/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма.xml",
+      "donor_blob": "3e8f498b6affc6c0773f6257b018e4f3205e3ecf",
+      "donor_sha256": "6e27db70c0043004a0285adf749aaa4fb4a2173668508431d4851be4aa7aed61",
+      "sha256": "6309e84c1480ffca0f8740b5d4100b84c0e559c8dbcc4b67dc30a9b379760b51",
+      "adaptation": "serialization format2.17→2.16 for1C8.3.23; complete XML payload/UUID/form properties preserved"
+    },
+    {
+      "source": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма/Ext/Form.xml",
+      "donor_source": "src/smoke_tests/tools/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма/Ext/Form.xml",
+      "donor_blob": "78dc1e77fee7b497ba5694c69332309b408ffec4",
+      "donor_sha256": "b7c900867d15fecbc512108f525a95bf06c58d45e3b7c6501d7809d2378a7064",
+      "sha256": "ec6c21af861323af1d9d3b420105f123fe4bbe5f3e16cbdccd2d63a6cc43ecea",
+      "adaptation": "serialization format2.17→2.16 for1C8.3.23; complete XML payload/UUID/form properties preserved"
+    },
+    {
+      "source": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма/Ext/Form/Module.bsl",
+      "donor_source": "src/smoke_tests/tools/ВыгрузкаОбъектовМетаданныхКонфигурации/Forms/Форма/Ext/Form/Module.bsl",
+      "donor_blob": "df695844cbe92e566a0472910dada941d0a79307",
+      "donor_sha256": "81e75c020170ed91c1443bcd7aafa08357f733f38dffdb5ac2083ec947ee174c",
+      "sha256": "15a015b6294001a068ec53675e922368b55df96568bdfd55dee74a26d5ec10cb",
+      "adaptation": "platform-only messages; trailing whitespace normalized"
+    },
+    {
+      "source": "tools/add-plus/ВыгрузкаОбъектовМетаданныхКонфигурации/ВыгрузкаОбъектовМетаданныхКонфигурации/Ext/ObjectModule.bsl",
+      "donor_source": "src/smoke_tests/tools/ВыгрузкаОбъектовМетаданныхКонфигурации/Ext/ObjectModule.bsl",
+      "donor_blob": "ca9ec650d8c0d390ab1c7bab7ed0bc219efeae53",
+      "donor_sha256": "e0de11d4df4e90696680157eb185e5d0f2cf3ecca4560f01f51374c407e89372",
+      "sha256": "950f3b3b1f912823a5e84960ababa031d793e7bcf3932cf8e51ccc632efa17bf",
+      "adaptation": "empty predefined categories; trailing whitespace normalized"
+    }
+  ],
+  "donor_epf_used": false,
+  "binary_forms": [],
+  "runtime": "Root confirmed source96d2 all3EPF built on8.3.23.1912; source4f9fed814eafd11b8eca8fb1b0ed890c48b1c43f exporter3passed and native configpath+selfcheck1passed. Helper XML/BSL unchanged; negative copies and helper roundtrip remain pending."
+}

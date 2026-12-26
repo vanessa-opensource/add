@@ -36,7 +36,12 @@ Procedure ЗаполнитьНаборТестов(TestsSet, CoreContextParam) E
     CoreContext = CoreContextParam;
     
     LoadSettings();
-    LoadSubsystemTests(TestsSet, Object.Settings.Subsystems); 
+	
+	Если Не НужноВыполнятьТест() Тогда
+		Возврат;
+	КонецЕсли;
+	
+	LoadSubsystemTests(TestsSet, Object.Settings.Subsystems); 
     LoadSmokeCommonModuleTests(TestsSet, Object.Settings.Subsystems, Object.Settings.ExcludedCommonModules);
         
 EndProcedure // ЗаполнитьНаборТестов()
@@ -58,7 +63,7 @@ EndProcedure // ЗаполнитьНаборТестов()
 Procedure Fact_SubsystemExists(SubsystemName, Transaction = False) Export
     
 	SplitResult = _StrSplit(SubsystemName, ".");    
-	ParentSubsystemName = "etadata";
+	ParentSubsystem = "Metadata";
 	For Each ParentName In SplitResult Do
 	    ParentSubsystem = FindSubsystem(ParentSubsystem, ParentName);
 		Assertions.ПроверитьИстину(ParentSubsystem <> Undefined, _StrTemplate(
@@ -489,6 +494,11 @@ Procedure Fact_FullAccessRightsGranted(CommonModuleName, Module)
     
 EndProcedure // Fact_FullAccessRightsGranted()
 
+&НаКлиенте
+Функция SettingsPath() Экспорт
+	Возврат "SmokeCommonModules";
+КонецФункции
+
 &AtClient
 // Loads smoke tests settings. 
 //
@@ -498,7 +508,7 @@ Procedure LoadSettings()
 		Return;
 	EndIf;
 	
-    SettingsPath = "SmokeCommonModules";
+    SettingsPath = SettingsPath();
     SettingsPlugin = CoreContext.Плагин("Настройки");
     SettingsPlugin.Инициализация(CoreContext);
     
@@ -519,6 +529,32 @@ Procedure LoadSettings()
     Object.Settings = New FixedStructure(Settings);
     
 EndProcedure // LoadSettings()
+
+&НаКлиенте
+Функция НужноВыполнятьТест()
+	
+	ЗначениеПоУмолчанию = Истина;
+	
+	LoadSettings();
+	
+	Настройки = Object.Settings;
+	
+	Если Не ЗначениеЗаполнено(Настройки) Тогда
+		Возврат ЗначениеПоУмолчанию;
+	КонецЕсли;
+	
+	КлючНастройки = SettingsPath();
+	
+	ВыполнятьТест = Неопределено;
+	Если ТипЗнч(Настройки) = Тип("ФиксированнаяСтруктура") 
+		И Настройки.Свойство("Используется", ВыполнятьТест) Тогда
+
+			Возврат ВыполнятьТест = Истина;	
+	КонецЕсли;
+	
+	Возврат ЗначениеПоУмолчанию;
+
+КонецФункции
 
 &AtClient
 // Only for internal use.
@@ -585,7 +621,9 @@ Procedure LoadSubsystemTests(TestsSet, Subsystems)
     GroupSubsystemsNotExists = True;    
     For Each SubsystemName In Subsystems Do
         
-        If Find(SubsystemName, "*") = 0 Then
+        If Find(SubsystemName, "*") = 0
+            Or (Right(SubsystemName, 2) = ".*"
+                And FindSubsystem("Metadata", Left(SubsystemName, StrLen(SubsystemName) - 2)) = Undefined) Then
             
             If GroupSubsystemsNotExists Then
                 
@@ -645,11 +683,11 @@ Procedure LoadSmokeCommonModuleTests(TestsSet, Subsystems,
         
     EndIf;
     
+    ProcessedCommonModules = New Map;
     PathTemplate = "%1%2.";
     FullPathTemplate = "%1*";
     For Each SubsystemName In Subsystems Do
         
-        OnlySubordinate = False;
         AlreadyProcessed = False;
 		ParentSubsystemName = "Metadata";
         Path = "";
@@ -658,11 +696,11 @@ Procedure LoadSmokeCommonModuleTests(TestsSet, Subsystems,
         For Each ParentName In SplitResult Do
             
             If ParentName = "*" Then
-                OnlySubordinate = True;
                 Break;
             EndIf;
             
             ParentSubsystem = FindSubsystem(ParentSubsystemName, ParentName);
+            ParentSubsystemName = ParentSubsystem;
             If ParentSubsystem = Undefined Then
                 Break;
             EndIf;
@@ -681,19 +719,10 @@ Procedure LoadSmokeCommonModuleTests(TestsSet, Subsystems,
         EndIf;
         
         GroupCommonModulesNotExists = True;
-        If OnlySubordinate Then
-            RecursivelyLoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
-                ParentSubsystem, 
-                SubsystemName, 
-                ExcludedCommonModules, 
-                GroupCommonModulesNotExists);            
-        Else
-            LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
-                ParentSubsystem,
-                SubsystemName, 
-                ExcludedCommonModules, 
-                GroupCommonModulesNotExists);    
-        EndIf;
+        LoadSmokeCommonModuleTestsFromSubsystem(TestsSet,
+            SubsystemName,
+            ExcludedCommonModules,
+            GroupCommonModulesNotExists, ProcessedCommonModules);
         
     EndDo;
          
@@ -702,8 +731,8 @@ EndProcedure // LoadSmokeCommonModuleTests()
 &AtClient
 // Only for internal use.
 //
-Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem, 
-    SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists)
+Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet,
+    SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists, ProcessedCommonModules)
 
     CommonModules = CommonModules();
     For Each Item In SubsystemContent(SubsystemName) Do
@@ -712,7 +741,8 @@ Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem,
         If Find(FullName, "CommonModule") <> 0
             Or Find(FullName, "ОбщийМодуль") <> 0 Then    
             
-            If ExcludedCommonModules.Find(Item.Name) <> Undefined Then
+            If ExcludedCommonModules.Find(Item.Name) <> Undefined
+                Or ProcessedCommonModules.Get(Item.Name) <> Undefined Then
                 Continue;
             EndIf;
             
@@ -728,6 +758,7 @@ Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem,
                     
             EndIf;
 
+            ProcessedCommonModules.Insert(Item.Name, True);
             AddSmokeCommonModuleTest(TestsSet, Item);   
             
         EndIf;    
@@ -736,29 +767,6 @@ Procedure LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, Subsystem,
         
 EndProcedure // LoadSmokeCommonModuleTestsFromSubsystem()
 
-&AtClient
-// Only for internal use.
-//
-Procedure RecursivelyLoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
-    ParentSubsystem, SubsystemName, ExcludedCommonModules, GroupCommonModulesNotExists)
-    
-    For Each Subsystem In ParentSubsystem.Subsystems Do
-        
-        LoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
-            Subsystem, 
-            SubsystemName, 
-            ExcludedCommonModules, 
-            GroupCommonModulesNotExists);
-            
-        RecursivelyLoadSmokeCommonModuleTestsFromSubsystem(TestsSet, 
-            Subsystem,
-            SubsystemName, 
-            ExcludedCommonModules, 
-            GroupCommonModulesNotExists);      
-            
-    EndDo;
-        
-EndProcedure // RecursivelyLoadSmokeCommonModuleTestsFromSubsystem()
 
 &AtServer
 // Splits a string into parts according using the specified delimiter.
@@ -784,13 +792,13 @@ EndFunction // _StrSplit()
 // Inserts parameters into string by number.
 //
 // Parameters:
-//  Template    – String – a string containing the substitution markers of type:
+//  Template    - String - a string containing the substitution markers of type:
 //                         "%1..%N". The markers are numbered starting with 0.
 //  Value<1-10> - String - parameters containing arbitrary values possessing 
 //                         string presentations which should be presented in a 
 //                         template. 
 // Returns:
-//  String – template string with filled parameters.
+//  String - template string with filled parameters.
 //
 Function _StrTemplate(Val Template, Val Value1, Val Value2 = Undefined, 
     Val Value3 = Undefined, Val Value4 = Undefined, Val Value5 = Undefined, 

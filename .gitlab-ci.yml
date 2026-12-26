@@ -1,6 +1,18 @@
+.only_develop: &only_develop
+  only:
+    refs:
+      - develop
+    # changes:
+    #   - src/config/VERSION
+
 variables:
   CI_VRUNNER_SETTINGS: "--settings ./tools/JSON/gitlab-ci-env.json"
   EPF_CACHE_PATH: E:\vanessa-add-artifacts\develop
+
+cache:
+  paths:
+    - .\build\cache.json
+    - .\**\*.epf
 
 stages:
   - Подготовка
@@ -35,8 +47,8 @@ stages:
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -47,6 +59,7 @@ stages:
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Восстановление epf-файлов:
 
@@ -56,8 +69,8 @@ stages:
   allow_failure: true
   script:
     - chcp 65001
-    - cmd /c "robocopy %EPF_CACHE_PATH% . *.epf cache.json /S /XA:H /NP /UNICODE & dir *.yml & echo success!"
-    - cmd /c "robocopy %EPF_CACHE_PATH%\.forbuild .\.forbuild *.* /S /XA:H /NP /UNICODE & dir *.yml & echo success!"
+    - cmd /c "robocopy %EPF_CACHE_PATH% . *.epf cache.json /S /XA:H /NP /XD .git /UNICODE & dir *.yml & echo success!"
+    - cmd /c "robocopy %EPF_CACHE_PATH%\.forbuild .\.forbuild *.* /S /XA:H /NP /XD .git /UNICODE & dir *.yml & echo success!"
   tags:
     - vanessa-add
   artifacts:
@@ -66,8 +79,8 @@ stages:
       - .\build\cache.json
       - .\**\*.epf
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -78,6 +91,7 @@ stages:
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Сборка файлов:
   stage: Подготовка
@@ -86,8 +100,9 @@ stages:
   allow_failure: false
   script:
     - chcp 65001
-    - opm run init file --v8version 8.3.10
+    - oscript tasks/init.os file --v8version 8.3.10
   artifacts:
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%-ib"
     paths:
       - .\build\ib\1Cv8.1CD
       - .\build\ibservicexdd\1Cv8.1CD
@@ -105,8 +120,8 @@ stages:
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -117,6 +132,7 @@ stages:
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Сохранение epf-файлов:
 
@@ -126,13 +142,13 @@ stages:
   allow_failure: true
   script:
     - chcp 65001
-    - cmd /c "robocopy . %EPF_CACHE_PATH% *.epf cache.json /MIR /XA:H /NP /UNICODE" & dir *.yml & echo success"
+    - cmd /c "robocopy . %EPF_CACHE_PATH% *.epf cache.json /MIR /XA:H /NP /XD .git /UNICODE" & dir *.yml & echo success"
   when: always
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -143,6 +159,7 @@ stages:
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Сборка пакета:
   stage: Сборка пакета
@@ -153,14 +170,15 @@ stages:
     - chcp 65001
     - opm build .
   artifacts:
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%-opm-build"
     paths:
       - .\add-*.zip
       - .\add-*.ospx
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -171,6 +189,7 @@ stages:
       - tools/**/*
       # - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Сохранение epf-файлов для сборки пакета:
 
@@ -180,14 +199,14 @@ stages:
   allow_failure: true
   script:
     - chcp 65001
-    - cmd /c "robocopy .\.forbuild %EPF_CACHE_PATH%\.forbuild *.* /MIR /XA:H /NP /UNICODE" & dir *.yml & echo success"
-    - cmd /c "robocopy .\build %EPF_CACHE_PATH%\build cache.json /XA:H /NP /UNICODE" & dir *.yml & echo success"
+    - cmd /c "robocopy .\.forbuild %EPF_CACHE_PATH%\.forbuild *.* /MIR /XA:H /NP /XD .git /UNICODE" & dir *.yml & echo success"
+    - cmd /c "robocopy .\build %EPF_CACHE_PATH%\build cache.json /XA:H /NP /XD .git /UNICODE" & dir *.yml & echo success"
   when: always
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -198,6 +217,7 @@ stages:
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Модульные тесты:
   stage: Тестирование
@@ -207,6 +227,7 @@ stages:
     - chcp 65001
     - call vrunner xunit tests/xunit %CI_VRUNNER_SETTINGS% --reportsxunit "ГенераторОтчетаJUnitXML{build/junit-tdd/junit-tdd.xml};ГенераторОтчетаAllureXMLВерсия2{build/allure-tdd/allure.xml}"
   artifacts:
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%-tdd"
     when: always
     paths:
       - build/junit-tdd/*.xml
@@ -218,8 +239,8 @@ stages:
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -230,6 +251,7 @@ stages:
       - tools/**/*
       # - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Дымовые тесты:
   stage: Тестирование
@@ -240,6 +262,7 @@ stages:
     - call vrunner xunit tests/smoke %CI_VRUNNER_SETTINGS% --reportsxunit "ГенераторОтчетаJUnitXML{build/junit-smoke/junit-smoke.xml};ГенераторОтчетаAllureXMLВерсия2{build/allure-smoke/allure.xml}"
   artifacts:
     when: always
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%-smoke"
     paths:
       - build/junit-smoke/*.xml
       - build/allure-smoke/*.*
@@ -250,8 +273,8 @@ stages:
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/xdd*/**/*
       # - lib/**/*
@@ -262,6 +285,7 @@ stages:
       - tools/**/*
       # - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 BDD тестирование (библиотеки):
   stage: Тестирование
@@ -272,9 +296,10 @@ BDD тестирование (библиотеки):
     - vrunner vanessa %CI_VRUNNER_SETTINGS% --path features/libraries
   artifacts:
     when: always
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%-bdd-libs"
     paths:
       - ServiceBases/junitreport/*.xml
-      - ServiceBases/allurereport/*.*
+      - ServiceBases/allurereport/**/*.*
     reports:
       junit:
         - ServiceBases/junitreport/*.xml
@@ -282,8 +307,8 @@ BDD тестирование (библиотеки):
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/bdd*/**/*
       - lib/**/*
@@ -294,6 +319,7 @@ BDD тестирование (библиотеки):
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop
 
 Allure:
 
@@ -307,13 +333,14 @@ Allure:
     - echo Allure results - %CI_JOB_URL%/artifacts/file/build/allure-result/index.html
   artifacts:
     when: always
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%-allure"
     paths:
       - build/allure-result
   tags:
     - vanessa-add
   only:
-    refs:
-      - develop
+    # refs:
+    #   - develop
     changes:
       - epf/**/*
       - lib/**/*
@@ -324,3 +351,4 @@ Allure:
       - tools/**/*
       - vendor/**/*
       - .gitlab-ci.yml
+  <<: *only_develop

@@ -1,0 +1,137 @@
+[
+  {
+    "directory": "bsp-3.1.11.173",
+    "donor_branch": "main",
+    "donor_sha": "994e44ea0ae2685d035ce12d9e5beb2487a7a6c6",
+    "configuration": {
+      "ИмяКонфигурации": "БиблиотекаСтандартныхПодсистемДемо",
+      "Редакция": "3.1.11.173"
+    },
+    "kind": "pinned donor example; runtime compatibility unverified",
+    "artifacts": [
+      {
+        "path": "releases/Vendor.json",
+        "donor_sha256": "a4812942e9a41907b46915adbb9b20de2bfec8548f767168ee39c7b57f5b424f",
+        "sha256": "987ccd1f25c37ebcdd6727f07926ed2d0fb4ac41f9e9fa53cf1332f6a93fc34f",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "eb3f78d47d51f192268f764fcbe819ca5bf90943"
+      },
+      {
+        "path": "releases/Vendor_predefined.json",
+        "donor_sha256": "3b05930d007e92ed16798b9ac7520bae18d6ec122f1332404f56d40b3abae4a5",
+        "sha256": "47adbb3ac77f3209f72ba7df4b47eabc18997a2562502c91f1e46d544f7693c6",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "405236a225d20b8d5bd8631980d201f2bff7afec"
+      }
+    ],
+    "profile_donor_blob": "38c66b0a008e3c1e80de5d1c1d103a4e8f97fa24"
+  },
+  {
+    "directory": "release_new",
+    "donor_branch": "release_new",
+    "donor_sha": "f8dcd776d0d84c604f645d6eadeb06d7e9c8885f",
+    "configuration": {
+      "ИмяКонфигурации": "ТутДолжнаБытьВашаКонфигурация",
+      "Редакция": "0.0.0.0"
+    },
+    "kind": "template",
+    "artifacts": [
+      {
+        "path": "releases/Vendor.json",
+        "donor_sha256": "d276dad16eed5b0ac60be52d0ee2ca2ebd86fa2a2ae2d63893cce1355526e282",
+        "sha256": "17eb57127ca775b1f1e193fa84962846d94e1acac67e95db314f93cb2d405565",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "e174d5f27f33733e877775dddef2a2cdd44c4af4"
+      },
+      {
+        "path": "releases/Vendor_predefined.json",
+        "donor_sha256": "4ff4bf5ca14430d160fab8c1e02e6a7c931446b54df0ce033e6711a4a1c4d914",
+        "sha256": "3f1f5ad3d949bb685be9b9648980e08c02dd57da0b899453ebf78ff776dc08f7",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "884194a4ec445d06d3b0b1e957154bca1087bb2d"
+      }
+    ],
+    "profile_donor_blob": "f31702306656cfa6fb92b2f0293bae4ab3a38642"
+  },
+  {
+    "directory": "uh-3.2.10.32",
+    "donor_branch": "release_uh_3.2",
+    "donor_sha": "c263bb95531b3900675181b47847493f12b8f33d",
+    "configuration": {
+      "ИмяКонфигурации": "УправлениеХолдингом",
+      "Редакция": "3.2.10.32"
+    },
+    "kind": "pinned donor example; runtime compatibility unverified",
+    "artifacts": [
+      {
+        "path": "releases/Vendor.json",
+        "donor_sha256": "8159cac553e5cd8fcb386eb9fc230bc7b0c0799ee14c56d8c92112e704c7ddfa",
+        "sha256": "7e24341691555c3cd5e2baa8177db4ce4a6a62becd515ac8add6e97280d82faa",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "6f6eacee249d0d8dc139289134b7e4bbcc1baf44"
+      },
+      {
+        "path": "releases/Vendor_predefined.json",
+        "donor_sha256": "31832eefea3e9ba1590044803910ff89ae3eb61d11fa14d5cb4be04c6ed3314b",
+        "sha256": "f53b70130eafd4ec1dc07075572925ba0280d4cca7c9e60d29922dbe72e6dbf1",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "dc85ac89b21b2ca9dcb809c00b0e1d77ab1dec5f"
+      }
+    ],
+    "profile_donor_blob": "266cb2e1df009da3b92725becd105d4318c7c9af"
+  },
+  {
+    "directory": "zup-corp-3.1.30.230",
+    "donor_branch": "release_zup_corp_3.1",
+    "donor_sha": "323fe21c17115b0a8a98075e1cdbae0dd0b3bbd0",
+    "configuration": {
+      "ИмяКонфигурации": "ЗарплатаИУправлениеПерсоналомКОРП",
+      "Редакция": "3.1.30.230"
+    },
+    "kind": "pinned donor example; runtime compatibility unverified",
+    "artifacts": [
+      {
+        "path": "releases/Vendor.json",
+        "donor_sha256": "ee4268788672e12980da45334c67b274f781baa75a640ce3b27455938028b6b2",
+        "sha256": "7b15ddc6de5093afe44c043adf2d09f47a45ef57b4c1bd470ccfbdec825e3d3c",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "b80375e1973dcf8cae72c4db05ed00f7b1f90a62"
+      },
+      {
+        "path": "releases/Vendor_predefined.json",
+        "donor_sha256": "130a4fdc869763961ebbb152a6614428127b1b302bcf688399afa8b40a40fc70",
+        "sha256": "9f66c3d920d33dcf3478018ab3184ee43260bf93d8d7996e35aacddeb63c85e6",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "108ec014474cc662117a6b2eb6b3523a4f1bc87f"
+      }
+    ],
+    "profile_donor_blob": "2276da78cee4b5db8a84b5a0e68601e97d22eca1"
+  },
+  {
+    "directory": "erp-uh-3.2.8.9",
+    "donor_branch": "release_erp_uh_3.2",
+    "donor_sha": "4cd858c70b5504f600841ea1f2741dafe4a643f4",
+    "configuration": {
+      "ИмяКонфигурации": "УправлениеХолдингомERP",
+      "Редакция": "3.2.8.9"
+    },
+    "kind": "pinned donor example; runtime compatibility unverified",
+    "artifacts": [
+      {
+        "path": "releases/Vendor.json",
+        "donor_sha256": "265a83849bab04472f0dda0dafac4b1baf89fb43870c6155c88574e16d802f76",
+        "sha256": "f4de29a3375bf11abd52f9cfc11079f3b0515aa6ec55719adcb26f476135c8e2",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "3ff5044b84e7fc974c0a0ae0ec1085dd9277ac11"
+      },
+      {
+        "path": "releases/Vendor_predefined.json",
+        "donor_sha256": "cf03bc8ecb059e06a5afc5ec5af9e8bb5d8268566209322c9ce0ca35cd49ffab",
+        "sha256": "d425eb3e823933a8df5f1354f3ebc02ababdc836d4e1060b1050498c4c538086",
+        "transformation": "JSON whitespace only; missing predefined categories become empty arrays; release_new metadata collections are empty template",
+        "donor_blob": "3ea55c3c60e20012c96c5c9f4d2db27b3d1011e9"
+      }
+    ],
+    "profile_donor_blob": "9937c462f91ef0efad234572143ac2bf6dbab5c2"
+  }
+]
