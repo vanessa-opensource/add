@@ -49,7 +49,7 @@ function Invoke-ThinClient {
 }
 
 function Invoke-TestSuite {
-    param([string]$Suite)
+    param([string]$Suite, [hashtable]$ReadingOptions, [string[]]$ExpectedObjects)
 
     $suitePath = Join-Path $root "tests/$Suite"
     $junitPath = Join-Path $outputPath "junit/$Suite"
@@ -68,6 +68,12 @@ function Invoke-TestSuite {
         $config[$test]['ОтборПоПрефиксу'] = $true
         $config[$test]['Префикс'] = 'ADD_НетТакихОбъектов_'
     }
+    if ($ReadingOptions) {
+        $loader = 'ЗагрузчикФайла'
+        $test = 'ПроверкаЧтенияНеАдминистраторами'
+        $suitePath = Join-Path $root "tests/smoke/$test.epf"
+        $config[$test] = $ReadingOptions
+    }
     $config['ИмяФайлаЛогВыполненияСценариев'] = $logPath
     $configPath = Join-Path $env:RUNNER_TEMP "add-$Suite-config.json"
     $config | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $configPath
@@ -79,7 +85,7 @@ function Invoke-TestSuite {
     $parameters = @(
         "workspaceRoot $pathQuote$root$pathQuote"
         "xddConfig $pathQuote$configPath$pathQuote"
-        if ($Suite -ne 'empty') { 'xddTestClient ::47001' }
+        if ($Suite -ne 'empty' -and -not $ReadingOptions) { 'xddTestClient ::47001' }
         "xddRun $loader $pathQuote$suitePath$pathQuote"
         "xddReport ГенераторОтчетаJUnitXML $pathQuote$junitReport$pathQuote"
         "xddReport ГенераторОтчетаAllureXMLВерсия2 $pathQuote$allurePath$pathQuote"
@@ -91,6 +97,35 @@ function Invoke-TestSuite {
     $options = @('/NAdmin', '/TestManager', '/DisplayAllFunctions', '/iTaxi',
         '/Execute', (Join-Path $root 'xddTestRunner.epf'))
     Invoke-ThinClient -Name $Suite -Parameters "$parameters;" -Options $options -TimeoutSeconds 420
+
+    if ($ReadingOptions) {
+        if ([IO.File]::ReadAllText($exitCodePath).Trim() -ne '0') {
+            throw "$Suite. Проверка чтения должна завершаться с кодом 0."
+        }
+        if ($ReadingOptions['Используется'] -eq $false) {
+            $junit = [xml]::new()
+            $junit.Load($junitReport)
+            $cases = $junit.SelectNodes('//testcase')
+            if ($cases.Count -ne 1 -or -not $junit.SelectSingleNode('//testcase/skipped[contains(@message, "0 тестов")]')) {
+                throw "$Suite. Выключенная проверка чтения должна дать пустой набор."
+            }
+        } else {
+            $cases = @(foreach ($file in Get-ChildItem -LiteralPath $junitPath -Filter '*-result.xml' -File) {
+                $junit = [xml]::new()
+                $junit.Load($file.FullName)
+                $junit.SelectNodes('//testcase')
+            })
+            $names = @($cases | ForEach-Object { $_.GetAttribute('name') })
+            $roleChecks = @($names | Where-Object { $_ -like 'Есть роли с полными/администраторскими полномочиями чтения*' })
+            $actualObjects = @($names | Where-Object { $_ -notin $roleChecks } | ForEach-Object { $_.Split(':')[0] })
+            $failedCases = @($cases | Where-Object { $_.GetAttribute('status') -ne 'passed' })
+            $actualList = ($actualObjects | Sort-Object) -join ','
+            $expectedList = ($ExpectedObjects | Sort-Object) -join ','
+            if ($failedCases.Count -gt 0 -or $roleChecks.Count -ne 1 -or $actualList -cne $expectedList) {
+                throw "$Suite. Ожидались объекты $($ExpectedObjects -join ', '). Получены $($actualObjects -join ', ')."
+            }
+        }
+    }
 
     if ($Suite -eq 'empty') {
         if ([IO.File]::ReadAllText($exitCodePath).Trim() -ne '0') {
@@ -170,6 +205,24 @@ try {
             Write-Warning $_
         }
     }
+    # ПланСчетов1 попадает в набор как зависимость ПростойСправочник2.
+    $readingOptions = @{
+        'Используется' = $true
+        'ПривилегированныеРоли' = @('ПолныеПрава')
+        'ИсключенияПоИмениМетаданных' = @('ПростойСправочник')
+        'ПроверятьТолькоЭтиОбъекты' = @{
+            'Справочник' = @('ПростойСправочник*')
+        }
+        'ДополнятьЗависимымиОбъектами' = $true
+    }
+    Invoke-TestSuite 'reading-legacy' $readingOptions @(
+        'Справочник.ПростойСправочник2', 'Справочник.ПростойСправочник3', 'ПланСчетов.ПланСчетов1'
+    )
+    $readingOptions['ОтборПоПрефиксу'] = $true
+    $readingOptions['Префикс'] = 'простойСПРАВОЧНИК2'
+    Invoke-TestSuite 'reading-prefix' $readingOptions @('Справочник.ПростойСправочник2')
+    $readingOptions['Используется'] = $false
+    Invoke-TestSuite 'reading-disabled' $readingOptions
     if ($failedSuites.Count -gt 0) {
         throw "Не завершены наборы тестов $($failedSuites -join ', '). См. журналы 1С."
     }
