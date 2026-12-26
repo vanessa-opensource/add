@@ -64,7 +64,7 @@
 		<row>
 			<c>
 				<c>
-					<f>0</f>
+					<f>9</f>
 					<tl>
 						<v8:item>
 							<v8:lang>ru</v8:lang>
@@ -75,7 +75,7 @@
 			</c>
 			<c>
 				<c>
-					<f>0</f>
+					<f>10</f>
 					<tl>
 						<v8:item>
 							<v8:lang>ru</v8:lang>
@@ -352,6 +352,8 @@
 	<defaultFormatIndex>8</defaultFormatIndex>
 	<height>9</height>
 	<vgRows>9</vgRows>
+	<font faceName="Arial" height="10" bold="false" italic="false" underline="false" strikeout="false" kind="Absolute" scale="100"/>
+	<font faceName="Arial" height="10" bold="true" italic="false" underline="false" strikeout="false" kind="Absolute" scale="100"/>
 	<format>
 		<width>80</width>
 	</format>
@@ -375,5 +377,11 @@
 	</format>
 	<format>
 		<width>72</width>
+	</format>
+	<format>
+		<font>0</font>
+	</format>
+	<format>
+		<font>1</font>
 	</format>
 </document>
